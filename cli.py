@@ -1,8 +1,8 @@
 """
-SS Retro Bot — Interactive Terminal CLI Studio & Direct Downloader.
-Clean, error-free TUI with pixel-block ANSI banner, rounded panels,
-direct YouTube URL resolution, 6-provider search, live % progress bar,
-Audio FX Studio, and cross-platform Windows/Linux/macOS support.
+SS Retro Bot — Animated Interactive Music CLI Studio.
+Integrates RGB-Fade logo shimmer sweep, animated multi-bar spectrum equalizer,
+braille spinners, scrolling audio waveform HUD, cassette reel animation,
+gradient progress meter, multi-select batch queue, charts, playlists, and Audio FX Studio.
 """
 
 from __future__ import annotations
@@ -10,16 +10,18 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
+import math
 import os
 import re
 import shutil
 import sys
+import time
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
 
-# Ensure UTF-8 output on Windows Command Prompt / PowerShell
+# Ensure UTF-8 & ANSI TrueColor support on Windows Command Prompt / PowerShell
 if sys.platform == "win32":
-    os.system("")  # Enable ANSI VT100 escape sequences on Windows 10/11 cmd.exe
+    os.system("")
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
         sys.stderr.reconfigure(encoding="utf-8", errors="replace")
@@ -40,21 +42,55 @@ from utils.security import sanitize_filename, sanitize_query
 from utils.spell_checker import correct_spelling
 
 CLI_USER_ID = 0
-DEFAULT_OUTPUT_DIR = Path.home() / "Downloads" / "SSRetroBot"
+DEFAULT_OUTPUT_DIR = (
+    Path("D:/SSRetroBot/Downloads")
+    if sys.platform == "win32"
+    else Path.home() / "Downloads" / "SSRetroBot"
+)
 
-# ANSI TrueColor / 256-color palette matching Claude Code aesthetic
-CORAL = "\033[38;2;224;122;95m"
-MINT = "\033[38;2;181;234;220m"
-LILAC = "\033[38;2;217;198;255m"
+# SS Retro Signature RGB-Fade Palette (Mint -> Cyan -> Lilac -> Rose -> Peach -> Coral)
+PALETTE = [
+    "\033[38;2;181;234;220m",  # Mint
+    "\033[38;2;148;226;213m",  # Cyan
+    "\033[38;2;217;198;255m",  # Lilac
+    "\033[38;2;242;184;214m",  # Rose
+    "\033[38;2;255;210;184m",  # Peach
+    "\033[38;2;224;122;95m",   # Coral
+]
+MINT, CYAN, LILAC, ROSE, PEACH, CORAL = PALETTE
 MUTED = "\033[38;2;140;138;153m"
 WHITE = "\033[38;2;239;237;241m"
-BORDER = "\033[38;2;92;84;78m"
+BORDER = "\033[38;2;78;82;94m"
 BOLD = "\033[1m"
 RESET = "\033[0m"
+HIDE_CURSOR = "\033[?25l"
+SHOW_CURSOR = "\033[?25h"
+
+LOGO_ROWS = [
+    "  ███████╗███████╗    ██████╗ ███████╗████████╗██████╗  ██████╗ ",
+    "  ██╔════╝██╔════╝    ██╔══██╗██╔════╝╚══██╔══╝██╔══██╗██╔═══██╗",
+    "  ███████╗███████╗    ██████╔╝█████╗     ██║   ██████╔╝██║   ██║",
+    "  ╚════██║╚════██║    ██╔══██╗██╔══╝     ██║   ██╔══██╗██║   ██║",
+    "  ███████║███████║    ██║  ██║███████╗   ██║   ██║  ██║╚██████╔╝",
+    "  ╚══════╝╚══════╝    ╚═╝  ╚═╝╚══════╝   ╚═╝   ╚═╝  ╚═╝ ╚═════╝ ",
+]
+
+EQ_BARS = ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"]
+SPINNER_FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
+REEL_FRAMES = ["◐", "◓", "◑", "◒"]
+
+CHART_PRESETS = [
+    ("Bollywood Hot 10", "Bollywood Hits"),
+    ("Odia Superhits", "Odia Songs"),
+    ("Punjabi Chartbusters", "Punjabi Hits"),
+    ("Global Billboard", "Billboard Hot 100"),
+    ("90s Golden Retro", "90s Hindi Retro"),
+    ("Rock & Indie Legends", "Rock Hits"),
+]
 
 
 def _configure_silent_logging() -> None:
-    """Route all background logs to data/bot.log only, keeping CLI output clean and error-free."""
+    """Route all background logs to data/bot.log only, keeping CLI output clean."""
     log_path = BASE_DIR / "data" / "bot.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     root = logging.getLogger()
@@ -68,35 +104,101 @@ def _configure_silent_logging() -> None:
         root.addHandler(logging.NullHandler())
 
 
-def _render_banner() -> None:
-    """Render Claude Code-inspired rounded welcome box and pixel-block ASCII logo."""
+def _is_interactive_tty() -> bool:
+    return sys.stdout.isatty() and not os.environ.get("CI")
+
+
+def _spectrum_frame(tick: int, width: int = 8) -> str:
+    """Generate a live bouncing RGB spectrum equalizer string."""
+    out = []
+    for i in range(width):
+        val = (math.sin(tick * 0.65 + i * 0.85) + 1.0) * 0.5
+        idx = min(len(EQ_BARS) - 1, max(0, int(val * len(EQ_BARS))))
+        color = PALETTE[(i + tick) % len(PALETTE)]
+        out.append(f"{color}{EQ_BARS[idx]}{RESET}")
+    return "".join(out)
+
+
+def _wave_frame(tick: int, width: int = 14) -> str:
+    """Generate a scrolling audio waveform string."""
+    chars = ["~", "≈", "∿", "〜", "≈", "~"]
+    out = []
+    for i in range(width):
+        ch = chars[(i + tick) % len(chars)]
+        color = PALETTE[(i // 2 + tick) % len(PALETTE)]
+        out.append(f"{color}{ch}{RESET}")
+    return "".join(out)
+
+
+def _typewriter(text: str, delay: float = 0.008) -> None:
+    """Smooth typewriter reveal on interactive TTYs."""
+    if not _is_interactive_tty():
+        print(text)
+        return
+    for ch in text:
+        sys.stdout.write(ch)
+        sys.stdout.flush()
+        time.sleep(delay)
     print()
-    print(f"{BORDER}╭───────────────────────────────────────────────────────────╮{RESET}")
-    print(f"{BORDER}│{RESET} {CORAL}*{RESET} {WHITE}Welcome to {BOLD}SS Retro{RESET}{WHITE} music studio!{RESET}                       {BORDER}│{RESET}")
-    print(f"{BORDER}╰───────────────────────────────────────────────────────────╯{RESET}")
+
+
+def _render_banner(animate: bool = True) -> None:
+    """Render SS Retro's animated 3D pixel-block RGB-Fade logo and cassette HUD."""
     print()
-    logo = [
-        f"  {CORAL}███████╗███████╗    ██████╗ ███████╗████████╗██████╗  ██████╗ {RESET}",
-        f"  {CORAL}██╔════╝██╔════╝    ██╔══██╗██╔════╝╚══██╔══╝██╔══██╗██╔═══██╗{RESET}",
-        f"  {CORAL}███████╗███████╗    ██████╔╝█████╗     ██║   ██████╔╝██║   ██║{RESET}",
-        f"  {CORAL}╚════██║╚════██║    ██╔══██╗██╔══╝     ██║   ██╔══██╗██║   ██║{RESET}",
-        f"  {CORAL}███████║███████║    ██║  ██║███████╗   ██║   ██║  ██║╚██████╔╝{RESET}",
-        f"  {CORAL}╚══════╝╚══════╝    ╚═╝  ╚═╝╚══════╝   ╚═╝   ╚═╝  ╚═╝ ╚═════╝ {RESET}",
-    ]
-    for line in logo:
-        print(line)
+    if animate and _is_interactive_tty():
+        sys.stdout.write(HIDE_CURSOR)
+        sys.stdout.flush()
+        try:
+            # 1. Row-by-row cascade reveal
+            for i, row in enumerate(LOGO_ROWS):
+                print(f"{PALETTE[i]}{row}{RESET}")
+                time.sleep(0.045)
+            # 2. Live RGB shimmer sweep across all 6 rows
+            for shift in range(1, 7):
+                sys.stdout.write(f"\033[{len(LOGO_ROWS)}A")
+                for i, row in enumerate(LOGO_ROWS):
+                    color = PALETTE[(i + shift) % len(PALETTE)]
+                    sys.stdout.write(f"\r{color}{row}{RESET}\n")
+                sys.stdout.flush()
+                time.sleep(0.055)
+        finally:
+            sys.stdout.write(SHOW_CURSOR)
+            sys.stdout.flush()
+    else:
+        for i, row in enumerate(LOGO_ROWS):
+            print(f"{PALETTE[i]}{row}{RESET}")
+
     print()
-    print(f"  {MUTED}Output folder: {WHITE}{DEFAULT_OUTPUT_DIR}{RESET}")
-    print(f"  {MUTED}Active providers: {MINT}{len(registry.get_configured())} connected{RESET} {MUTED}(YouTube, iTunes, Jamendo, Archive, Spotify, MusicBrainz){RESET}")
+    print(f"{BORDER}╭──────────────────────────────────────────────────────────────────╮{RESET}")
+    print(f"{BORDER}│{RESET}  {MINT}●{RESET} {WHITE}{BOLD}SS RETRO MUSIC STUDIO{RESET} {MUTED}v2.0 • Animated High-Fidelity CLI{RESET}      {BORDER}│{RESET}")
+    print(f"{BORDER}├──────────────────────────────────────────────────────────────────┤{RESET}")
+    print(f"{BORDER}│{RESET}  {MUTED}Providers:{RESET} {MINT}{len(registry.get_configured())} active{RESET} {MUTED}(YouTube, iTunes, Jamendo, Archive, Spotify){RESET} {BORDER}│{RESET}")
+    print(f"{BORDER}│{RESET}  {MUTED}Output:   {RESET} {WHITE}{str(DEFAULT_OUTPUT_DIR):<53}{RESET} {BORDER}│{RESET}")
+    print(f"{BORDER}╰──────────────────────────────────────────────────────────────────╯{RESET}")
     print()
-    print(f"{BORDER}╭───────────────────────────────────────────────────────────╮{RESET}")
-    print(f"{BORDER}│{RESET} {CORAL}*{RESET} {WHITE}Quick guide for {BOLD}SS Retro CLI{RESET}                            {BORDER}│{RESET}")
-    print(f"{BORDER}╰───────────────────────────────────────────────────────────╯{RESET}")
+
+    if animate and _is_interactive_tty():
+        # Brief animated equalizer warm-up
+        sys.stdout.write(HIDE_CURSOR)
+        try:
+            for tick in range(10):
+                eq = _spectrum_frame(tick, width=10)
+                reel = REEL_FRAMES[tick % len(REEL_FRAMES)]
+                sys.stdout.write(f"\r  {LILAC}[{reel}══{reel}]{RESET} {eq} {MUTED}Studio audio engine ready{RESET}")
+                sys.stdout.flush()
+                time.sleep(0.05)
+            print()
+        finally:
+            sys.stdout.write(SHOW_CURSOR)
+            sys.stdout.flush()
+    else:
+        print(f"  {LILAC}[◐══◑]{RESET} {_spectrum_frame(0, width=10)} {MUTED}Studio audio engine ready{RESET}")
+
     print()
-    print(f"  {WHITE}Studio capabilities:{RESET}")
-    print(f"  {MUTED}1. Paste any YouTube / Shorts / Music link for instant 320k MP3, FLAC, or WAV.{RESET}")
-    print(f"  {MUTED}2. Type any song or artist name, or run {WHITE}artist <name>{MUTED} for full discography.{RESET}")
-    print(f"  {MUTED}3. Commands: {WHITE}stats{MUTED}, {WHITE}playlist{MUTED}, {WHITE}doctor{MUTED}, {WHITE}help{MUTED}, {WHITE}quit{RESET}")
+    print(f"  {WHITE}Interactive Commands:{RESET}")
+    print(f"  {MINT}1.{RESET} {MUTED}Type any {WHITE}song / artist{MUTED} or paste a {WHITE}YouTube URL{MUTED} to download.{RESET}")
+    print(f"  {LILAC}2.{RESET} {MUTED}Batch queue: select multiple tracks like {WHITE}1,3{MUTED}, {WHITE}1-4{MUTED}, or {WHITE}all{MUTED}.{RESET}")
+    print(f"  {PEACH}3.{RESET} {MUTED}Studio: {WHITE}charts{MUTED}, {WHITE}artist <name>{MUTED}, {WHITE}playlist{MUTED}, {WHITE}settings{MUTED}, {WHITE}stats{MUTED}, {WHITE}animate{MUTED}, {WHITE}doctor{MUTED}, {WHITE}quit{RESET}")
     print()
 
 
@@ -107,11 +209,82 @@ def _clean_track_title(title: str) -> str:
     return cleaned.strip() or title
 
 
-def _render_progress(percent: int, speed: str, eta: str) -> None:
-    filled = min(24, max(0, int(percent * 24 / 100)))
-    bar = "█" * filled + "░" * (24 - filled)
-    sys.stdout.write(f"\r  {MINT}{bar}{RESET} {WHITE}{percent:3d}%{RESET} {MUTED}• {speed:<10} • ETA {eta:<5}{RESET}")
+def _render_progress(percent: int, speed: str, eta: str, tick: int = 0) -> None:
+    """Render gradient progress bar + live bouncing RGB spectrum equalizer."""
+    width = 22
+    filled = min(width, max(0, int(percent * width / 100)))
+    bar_parts = []
+    for i in range(width):
+        if i < filled:
+            color = PALETTE[i * len(PALETTE) // width]
+            bar_parts.append(f"{color}█{RESET}")
+        else:
+            bar_parts.append(f"{BORDER}░{RESET}")
+    eq = _spectrum_frame(tick, width=6)
+    sys.stdout.write(
+        f"\r  {eq} {''.join(bar_parts)} {WHITE}{percent:3d}%{RESET} {MUTED}• {speed:<10} • ETA {eta:<5}{RESET}"
+    )
     sys.stdout.flush()
+
+
+async def _run_with_animation(label: str, coro, mode: str = "eq"):
+    """Run an async operation with a live animated equalizer, waveform, or cassette reel."""
+    done = False
+    start = time.time()
+
+    async def animate_loop():
+        tick = 0
+        if _is_interactive_tty():
+            sys.stdout.write(HIDE_CURSOR)
+        try:
+            while not done:
+                elapsed = time.time() - start
+                spin = SPINNER_FRAMES[tick % len(SPINNER_FRAMES)]
+                if mode == "wave":
+                    visual = f"{_wave_frame(tick, 10)} {LILAC}{REEL_FRAMES[tick % len(REEL_FRAMES)]}{RESET}"
+                else:
+                    visual = f"{MINT}{spin}{RESET} {_spectrum_frame(tick, 7)}"
+                sys.stdout.write(f"\r  {visual} {WHITE}{label}{RESET} {MUTED}({elapsed:.1f}s){RESET}   ")
+                sys.stdout.flush()
+                tick += 1
+                await asyncio.sleep(0.085)
+        finally:
+            if _is_interactive_tty():
+                sys.stdout.write(SHOW_CURSOR)
+                sys.stdout.flush()
+
+    anim_task = asyncio.create_task(animate_loop())
+    try:
+        return await coro
+    finally:
+        done = True
+        await anim_task
+        sys.stdout.write("\r" + " " * (len(label) + 42) + "\r")
+        sys.stdout.flush()
+
+
+def _parse_selection(raw: str, max_idx: int) -> List[int]:
+    cleaned = raw.strip().lower()
+    if not cleaned:
+        return []
+    if cleaned == "all":
+        return list(range(1, max_idx + 1))
+
+    selected: List[int] = []
+    for part in cleaned.split(","):
+        part = part.strip()
+        if "-" in part:
+            bounds = part.split("-", 1)
+            if bounds[0].strip().isdigit() and bounds[1].strip().isdigit():
+                a, b = int(bounds[0].strip()), int(bounds[1].strip())
+                for n in range(min(a, b), max(a, b) + 1):
+                    if 1 <= n <= max_idx and n not in selected:
+                        selected.append(n)
+        elif part.isdigit():
+            n = int(part)
+            if 1 <= n <= max_idx and n not in selected:
+                selected.append(n)
+    return selected
 
 
 async def _resolve_stream(track: UnifiedTrack) -> UnifiedTrack:
@@ -141,21 +314,23 @@ async def download_and_save_track(
     fx_preset: Optional[str] = None,
     output_dir: Path = DEFAULT_OUTPUT_DIR,
 ) -> Optional[Path]:
-    """Download, validate, optionally apply FX, tag, and save track to output_dir."""
+    """Download, validate, optionally apply FX, tag, and save track with live animations."""
     track = await _resolve_stream(track)
     if not track.has_full_audio or not track.audio_url:
         print(f"  {CORAL}Could not find a playable stream for '{track.title}'.{RESET}")
         return None
 
     q_label = output_format.upper() if output_format in ("flac", "wav") else f"{quality} kbps MP3"
-    print(f"\n  {LILAC}Downloading:{RESET} {WHITE}{track.title}{RESET} {MUTED}— {track.artist} ({q_label}){RESET}")
+    print(f"\n  {LILAC}▶ Preparing:{RESET} {WHITE}{track.title}{RESET} {MUTED}— {track.artist} ({q_label}){RESET}")
     last_pct = -1
+    tick = 0
 
     def on_progress(pct: int, speed: str, eta: str) -> None:
-        nonlocal last_pct
+        nonlocal last_pct, tick
         if pct != last_pct:
             last_pct = pct
-            _render_progress(pct, speed, eta)
+            tick += 1
+            _render_progress(pct, speed, eta, tick=tick)
 
     file_path, dl_err = await audio_downloader.download_track(
         track=track,
@@ -180,8 +355,11 @@ async def download_and_save_track(
     if fx_preset:
         preset = EFFECT_PRESETS.get(fx_preset)
         if preset:
-            print(f"  {LILAC}Rendering Audio FX:{RESET} {WHITE}{preset['name']}{RESET}...")
-            fx_file, fx_err = await audio_effects_engine.apply_effect(file_path, fx_preset, track)
+            fx_file, fx_err = await _run_with_animation(
+                f"Rendering Audio FX ({preset['name']})...",
+                audio_effects_engine.apply_effect(file_path, fx_preset, track),
+                mode="wave",
+            )
             audio_downloader.cleanup(file_path)
             if not fx_file:
                 print(f"  {CORAL}Notice:{RESET} {MUTED}{fx_err}{RESET}")
@@ -206,8 +384,8 @@ async def download_and_save_track(
     await db.add_recent_track(CLI_USER_ID, track.to_dict())
 
     size_str = format_file_size(dest_path.stat().st_size)
-    print(f"  {MINT}Saved:{RESET} {WHITE}{dest_path}{RESET}")
-    print(f"  {MUTED}Info:  {size_str} • {format_duration(dur)} • ~{bpm} BPM • {musical_key}{RESET}")
+    _typewriter(f"  {BORDER}╭─ {MINT}✓ Saved{RESET} {WHITE}{dest_path.name}{RESET}", delay=0.004)
+    print(f"  {BORDER}╰─ {LILAC}[◉══◉]{RESET} {MUTED}{dest_path.parent} • {size_str} • {format_duration(dur)} • ~{bpm} BPM • {musical_key}{RESET}")
     return dest_path
 
 
@@ -216,49 +394,136 @@ def print_doctor() -> None:
     ffmpeg_path = shutil.which("ffmpeg")
     ffprobe_path = shutil.which("ffprobe")
     ytdlp_path = shutil.which("yt-dlp")
-    print(f"\n{BORDER}╭─── System Diagnostics ────────────────────────────────────╮{RESET}")
+    print(f"\n{BORDER}╭─── System Diagnostics ──────────────────────────────────────────╮{RESET}")
     print(f"  {MUTED}Database:{RESET}    {WHITE}{config.database_path}{RESET}")
     print(f"  {MUTED}Output Dir:{RESET}  {WHITE}{DEFAULT_OUTPUT_DIR}{RESET}")
     print(f"  {MUTED}FFmpeg:{RESET}      {MINT if ffmpeg_path else CORAL}{ffmpeg_path or 'MISSING (required for MP3/FLAC/FX)'}{RESET}")
     print(f"  {MUTED}FFprobe:{RESET}     {WHITE}{ffprobe_path or 'Not on PATH (optional)'}{RESET}")
     print(f"  {MUTED}yt-dlp:{RESET}      {WHITE}{ytdlp_path or 'Using Python yt-dlp package'}{RESET}")
     print(f"  {MUTED}Providers:{RESET}   {MINT}{len(registry.get_configured())} active{RESET}")
-    print(f"{BORDER}╰───────────────────────────────────────────────────────────╯{RESET}\n")
+    print(f"{BORDER}╰─────────────────────────────────────────────────────────────────╯{RESET}\n")
 
 
 def print_help() -> None:
     print(
-        f"\n  {WHITE}{BOLD}SS Retro CLI Commands{RESET}\n"
+        f"\n  {WHITE}{BOLD}SS Retro Studio Commands{RESET}\n"
         f"  {MINT}<song or YouTube URL>{RESET}   {MUTED}Search tracks or convert YouTube link directly{RESET}\n"
+        f"  {MINT}charts{RESET}                  {MUTED}Browse trending Bollywood, Odia, Punjabi & Global charts{RESET}\n"
         f"  {MINT}artist <name>{RESET}           {MUTED}Browse artist discography{RESET}\n"
+        f"  {MINT}playlist{RESET}                {MUTED}Create, view, or delete personal playlists{RESET}\n"
+        f"  {MINT}settings{RESET}                {MUTED}Set default bitrate/format (320k, 192k, 128k, FLAC, WAV){RESET}\n"
         f"  {MINT}stats{RESET}                   {MUTED}Show local CLI download statistics{RESET}\n"
-        f"  {MINT}playlist{RESET}                {MUTED}List saved playlists{RESET}\n"
+        f"  {MINT}animate{RESET}                 {MUTED}Preview all studio animations (shimmer, EQ, waveform, progress){RESET}\n"
         f"  {MINT}doctor{RESET}                  {MUTED}Check FFmpeg, database, and providers{RESET}\n"
-        f"  {MINT}help{RESET}                    {MUTED}Show this guide{RESET}\n"
-        f"  {MINT}quit / exit{RESET}             {MUTED}Exit SS Retro CLI{RESET}\n"
+        f"  {MINT}quit / exit{RESET}             {MUTED}Exit SS Retro Studio{RESET}\n"
     )
+
+
+async def play_animation_showcase() -> None:
+    """Preview all integrated CLI animations: shimmer, spectrum EQ, waveform, and progress meter."""
+    _render_banner(animate=True)
+    await _run_with_animation("Scanning 6 music providers (Spectrum EQ)...", asyncio.sleep(1.2), mode="eq")
+    await _run_with_animation("Rendering Audio FX waveform (8D Surround)...", asyncio.sleep(1.2), mode="wave")
+    if _is_interactive_tty():
+        sys.stdout.write(HIDE_CURSOR)
+    try:
+        for p in range(0, 101, 10):
+            _render_progress(p, f"{3.2 + p * 0.02:.1f} MB/s", f"{max(0, (100 - p) // 25)}s", tick=p // 10)
+            await asyncio.sleep(0.06)
+        print()
+    finally:
+        if _is_interactive_tty():
+            sys.stdout.write(SHOW_CURSOR)
+            sys.stdout.flush()
+    _typewriter(f"  {MINT}✓ Animation showcase complete.{RESET}", delay=0.01)
+
+
+async def _get_cli_defaults() -> tuple[str, str]:
+    settings = await db.get_user_settings(CLI_USER_ID)
+    q = settings.get("audio_quality", "320")
+    if q in ("flac", "wav"):
+        return "0", q
+    if q in ("64", "128", "192", "320"):
+        return q, "mp3"
+    return "320", "mp3"
+
+
+async def handle_settings_interactive() -> None:
+    def_q, def_fmt = await _get_cli_defaults()
+    current = def_fmt.upper() if def_fmt in ("flac", "wav") else f"{def_q} kbps MP3"
+    print(f"\n  {WHITE}{BOLD}Studio Audio Settings{RESET} {MUTED}(Current default: {MINT}{current}{MUTED}){RESET}")
+    print(f"  {MINT}1.{RESET} 320 kbps MP3   {MINT}2.{RESET} 192 kbps MP3   {MINT}3.{RESET} 128 kbps MP3   {MINT}4.{RESET} FLAC   {MINT}5.{RESET} WAV")
+    choice = input(f"  {MUTED}Choose default (Enter to keep current):{RESET} ").strip()
+    mapping = {"1": "320", "2": "192", "3": "128", "4": "flac", "5": "wav"}
+    if choice in mapping:
+        await db.upsert_user(CLI_USER_ID, "cli_user", "CLI", "User", "en")
+        await db.update_user_setting(CLI_USER_ID, "audio_quality", mapping[choice])
+        print(f"  {MINT}Default quality updated to {mapping[choice].upper()}.{RESET}")
+
+
+async def handle_playlist_interactive(raw: str) -> None:
+    await db.upsert_user(CLI_USER_ID, "cli_user", "CLI", "User", "en")
+    parts = raw.split(maxsplit=2)
+    sub = parts[1].lower() if len(parts) > 1 else "list"
+    arg = parts[2].strip() if len(parts) > 2 else ""
+
+    if sub == "create" and arg:
+        pid = await db.create_playlist(CLI_USER_ID, arg)
+        print(f"  {MINT}Playlist '{arg}' created.{RESET}" if pid else f"  {CORAL}Playlist '{arg}' already exists.{RESET}")
+        return
+    if sub == "delete" and arg:
+        ok = await db.delete_playlist(CLI_USER_ID, arg)
+        print(f"  {MINT}Deleted '{arg}'.{RESET}" if ok else f"  {CORAL}Playlist '{arg}' not found.{RESET}")
+        return
+    if sub == "view" and arg:
+        pl = await db.get_playlist_by_name(CLI_USER_ID, arg)
+        if not pl:
+            print(f"  {CORAL}Playlist '{arg}' not found.{RESET}")
+            return
+        tracks = await db.get_playlist_tracks(pl["id"])
+        if not tracks:
+            print(f"  {MUTED}Playlist '{arg}' is empty.{RESET}")
+            return
+        for idx, t in enumerate(tracks, start=1):
+            print(f"  {MINT}{idx:2d}.{RESET} {WHITE}{t.get('title', 'Unknown')}{RESET} {MUTED}— {t.get('artist', '')}{RESET}")
+        return
+
+    pls = await db.get_playlists(CLI_USER_ID)
+    if not pls:
+        print(f"  {MUTED}No playlists yet. Create one with: {WHITE}playlist create Roadtrip{RESET}")
+    else:
+        print(f"\n  {WHITE}{BOLD}Your Playlists:{RESET}")
+        for p in pls:
+            print(f"  {MINT}•{RESET} {WHITE}{p['name']}{RESET}")
+        print(f"  {MUTED}Tip: {WHITE}playlist view <name>{MUTED} or {WHITE}playlist delete <name>{RESET}")
 
 
 async def run_search_and_prompt(
     query: str,
-    quality: str = "320",
-    output_format: str = "mp3",
+    quality: Optional[str] = None,
+    output_format: Optional[str] = None,
     fx_preset: Optional[str] = None,
     auto_first: bool = False,
     output_dir: Path = DEFAULT_OUTPUT_DIR,
-) -> None:
+) -> Optional[UnifiedTrack]:
     cleaned = sanitize_query(query)
     if not cleaned:
-        return
+        return None
     if await db.is_term_blocked(cleaned):
         print(f"  {CORAL}Notice:{RESET} {MUTED}This search term is restricted by the blocklist.{RESET}")
-        return
+        return None
 
-    # Direct YouTube URL check first — avoids falling back to text search on links
+    def_q, def_fmt = await _get_cli_defaults()
+    use_q = quality or def_q
+    use_fmt = output_format or def_fmt
+
     yt_provider = registry.get_provider("YouTube Music")
     if yt_provider and yt_provider.is_youtube_url(cleaned):
-        print(f"  {LILAC}Resolving YouTube link...{RESET}")
-        track = await yt_provider.get_track_from_url(cleaned)
+        track = await _run_with_animation(
+            "Resolving YouTube link...",
+            yt_provider.get_track_from_url(cleaned),
+            mode="wave",
+        )
         if not track:
             vid = yt_provider.extract_video_id(cleaned)
             if vid:
@@ -280,12 +545,12 @@ async def run_search_and_prompt(
                     external_url=f"https://www.youtube.com/watch?v={vid}",
                 )
         if track:
-            print(f"  {MINT}Found:{RESET} {WHITE}{track.title}{RESET} {MUTED}— {track.artist}{RESET}")
-            chosen_q, chosen_fmt, chosen_fx = quality, output_format, fx_preset
+            print(f"  {MINT}Matched:{RESET} {WHITE}{track.title}{RESET} {MUTED}— {track.artist}{RESET}")
+            chosen_q, chosen_fmt, chosen_fx = use_q, use_fmt, fx_preset
             if not auto_first:
-                fmt_in = input(f"  {MUTED}Format [1=320k MP3, 2=192k MP3, 3=128k MP3, 4=FLAC, 5=WAV] (Enter=1):{RESET} ").strip()
+                fmt_in = input(f"  {MUTED}Format [1=320k MP3, 2=192k MP3, 3=128k MP3, 4=FLAC, 5=WAV] (Enter=default):{RESET} ").strip()
                 q_map = {"1": ("320", "mp3"), "2": ("192", "mp3"), "3": ("128", "mp3"), "4": ("0", "flac"), "5": ("0", "wav")}
-                chosen_q, chosen_fmt = q_map.get(fmt_in, (quality, output_format))
+                chosen_q, chosen_fmt = q_map.get(fmt_in, (use_q, use_fmt))
                 if not chosen_fx and chosen_fmt == "mp3":
                     fx_ans = input(f"  {MUTED}Audio FX [none / slowed / bass / 8d / nightcore] (Enter=none):{RESET} ").strip().lower()
                     if fx_ans in EFFECT_PRESETS:
@@ -297,44 +562,44 @@ async def run_search_and_prompt(
                 fx_preset=chosen_fx,
                 output_dir=output_dir,
             )
-            return
+            return track
 
     corrected, orig = correct_spelling(cleaned)
     effective = corrected if orig else cleaned
     if orig:
         print(f"  {LILAC}Spell-check:{RESET} {MUTED}'{cleaned}' -> '{effective}'{RESET}")
 
-    print(f"  {MUTED}Searching 6 providers for '{effective}'...{RESET}")
-    tracks = await search_engine.search(effective, user_id=CLI_USER_ID, max_total_results=10)
+    tracks = await _run_with_animation(
+        f"Searching 6 providers for '{effective}'...",
+        search_engine.search(effective, user_id=CLI_USER_ID, max_total_results=10),
+        mode="eq",
+    )
     if not tracks:
         print(f"  {MUTED}No tracks found.{RESET}")
-        return
+        return None
 
     if auto_first or len(tracks) == 1:
         await download_and_save_track(
             tracks[0],
-            quality=quality,
-            output_format=output_format,
+            quality=use_q,
+            output_format=use_fmt,
             fx_preset=fx_preset,
             output_dir=output_dir,
         )
-        return
+        return tracks[0]
 
     print(f"\n  {WHITE}Found {len(tracks)} track(s):{RESET}")
     for idx, t in enumerate(tracks, start=1):
         print(f"  {MINT}{idx:2d}.{RESET} {WHITE}{t.title}{RESET} {MUTED}— {t.artist} [{format_duration(t.duration)}] ({t.provider_name}){RESET}")
 
-    choice = input(f"\n  {MUTED}Track number to download (Enter to cancel):{RESET} ").strip()
-    if not choice.isdigit():
-        return
-    num = int(choice)
-    if num < 1 or num > len(tracks):
-        print(f"  {CORAL}Invalid track number.{RESET}")
-        return
+    choice = input(f"\n  {MUTED}Select track(s) (e.g. 1, 1-3, all, or Enter to cancel):{RESET} ").strip()
+    indices = _parse_selection(choice, len(tracks))
+    if not indices:
+        return None
 
-    fmt_in = input(f"  {MUTED}Format [1=320k MP3, 2=192k MP3, 3=128k MP3, 4=FLAC, 5=WAV] (Enter=1):{RESET} ").strip()
+    fmt_in = input(f"  {MUTED}Format [1=320k MP3, 2=192k MP3, 3=128k MP3, 4=FLAC, 5=WAV] (Enter=default):{RESET} ").strip()
     q_map = {"1": ("320", "mp3"), "2": ("192", "mp3"), "3": ("128", "mp3"), "4": ("0", "flac"), "5": ("0", "wav")}
-    chosen_q, chosen_fmt = q_map.get(fmt_in, (quality, output_format))
+    chosen_q, chosen_fmt = q_map.get(fmt_in, (use_q, use_fmt))
 
     fx_in = fx_preset
     if not fx_in and chosen_fmt == "mp3":
@@ -342,23 +607,28 @@ async def run_search_and_prompt(
         if fx_ans in EFFECT_PRESETS:
             fx_in = fx_ans
 
-    await download_and_save_track(
-        tracks[num - 1],
-        quality=chosen_q,
-        output_format=chosen_fmt,
-        fx_preset=fx_in,
-        output_dir=output_dir,
-    )
+    for pos, idx in enumerate(indices, start=1):
+        if len(indices) > 1:
+            print(f"\n  {PEACH}[Queue {pos}/{len(indices)}]{RESET}")
+        await download_and_save_track(
+            tracks[idx - 1],
+            quality=chosen_q,
+            output_format=chosen_fmt,
+            fx_preset=fx_in,
+            output_dir=output_dir,
+        )
+
+    return tracks[indices[-1] - 1]
 
 
 async def interactive_loop(output_dir: Path) -> None:
-    _render_banner()
+    _render_banner(animate=True)
 
     while True:
         try:
-            raw = input(f"\n{CORAL}ss-retro>{RESET} ").strip()
+            raw = input(f"\n{MINT}ss-retro{LILAC}>{RESET} ").strip()
         except (EOFError, KeyboardInterrupt):
-            print(f"\n{MUTED}Exiting SS Retro CLI.{RESET}")
+            print(f"\n{MUTED}Exiting SS Retro Studio.{RESET}")
             break
 
         if not raw:
@@ -370,8 +640,22 @@ async def interactive_loop(output_dir: Path) -> None:
         if low == "help":
             print_help()
             continue
+        if low == "animate":
+            await play_animation_showcase()
+            continue
         if low == "doctor":
             print_doctor()
+            continue
+        if low == "settings":
+            await handle_settings_interactive()
+            continue
+        if low == "charts":
+            print(f"\n  {WHITE}{BOLD}Curated Charts:{RESET}")
+            for i, (label, _) in enumerate(CHART_PRESETS, start=1):
+                print(f"  {MINT}{i}.{RESET} {WHITE}{label}{RESET}")
+            pick = input(f"  {MUTED}Choose chart number:{RESET} ").strip()
+            if pick.isdigit() and 1 <= int(pick) <= len(CHART_PRESETS):
+                await run_search_and_prompt(CHART_PRESETS[int(pick) - 1][1], output_dir=output_dir)
             continue
         if low == "stats":
             st = await db.get_user_download_stats(CLI_USER_ID)
@@ -382,12 +666,7 @@ async def interactive_loop(output_dir: Path) -> None:
             )
             continue
         if low.startswith("playlist"):
-            pls = await db.get_playlists(CLI_USER_ID)
-            if not pls:
-                print(f"  {MUTED}No playlists saved yet.{RESET}")
-            else:
-                for p in pls:
-                    print(f"  {MINT}•{RESET} {WHITE}{p['name']}{RESET}")
+            await handle_playlist_interactive(raw)
             continue
         if low.startswith("artist "):
             artist_q = raw[7:].strip()
@@ -398,15 +677,16 @@ async def interactive_loop(output_dir: Path) -> None:
 
 
 async def main_async() -> None:
-    parser = argparse.ArgumentParser(description="SS Retro Bot — Interactive CLI & Audio Downloader")
+    parser = argparse.ArgumentParser(description="SS Retro Bot — Animated Interactive CLI Studio")
     parser.add_argument("query", nargs="*", help="Song name, artist, or YouTube URL to download directly")
-    parser.add_argument("-q", "--quality", default="320", choices=["64", "128", "192", "320"], help="MP3 bitrate kbps")
-    parser.add_argument("-f", "--format", dest="fmt", default="mp3", choices=["mp3", "flac", "wav"], help="Output audio format")
+    parser.add_argument("-q", "--quality", choices=["64", "128", "192", "320"], help="MP3 bitrate kbps")
+    parser.add_argument("-f", "--format", dest="fmt", choices=["mp3", "flac", "wav"], help="Output audio format")
     parser.add_argument("--fx", choices=list(EFFECT_PRESETS.keys()), help="Apply Audio FX Studio preset")
     parser.add_argument("--artist", help="Browse and download from an artist discography")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUTPUT_DIR, help="Output directory for downloaded tracks")
     parser.add_argument("--yes", action="store_true", help="Automatically download the top search result")
     parser.add_argument("--doctor", action="store_true", help="Run system and dependency diagnostics")
+    parser.add_argument("--demo", action="store_true", help="Run the animated studio showcase")
     args = parser.parse_args()
 
     _configure_silent_logging()
@@ -414,6 +694,10 @@ async def main_async() -> None:
 
     if args.doctor:
         print_doctor()
+        return
+
+    if args.demo:
+        await play_animation_showcase()
         return
 
     if args.artist:

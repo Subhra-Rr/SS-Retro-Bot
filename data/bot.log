@@ -823,3 +823,39 @@ task: <Task pending name='Task-8' coro=<post_init.<locals>._periodic_stale_cache
 2026-12-18 10:45:06 [WARNING] services.downloader: yt-dlp ios/mweb player attempt failed for https://www.youtube.com/watch?v=lAUf0q711Ew: [0;31mERROR:[0m [youtube] lAUf0q711Ew: Requested format is not available. Use --list-formats for a list of available formats
 2026-12-18 10:55:52 [ERROR] services.providers.youtube_music: Failed to extract YouTube URL https://www.youtube.com/watch?v=lAUf0q711Ew: [0;31mERROR:[0m [youtube] lAUf0q711Ew: Requested format is not available. Use --list-formats for a list of available formats
 2026-12-18 11:03:17,127 [INFO] services.downloader: YouTube cookie source detected: firefox browser
+2026-12-18 11:08:53,264 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
+2026-12-18 11:10:19,991 [INFO] httpx: HTTP Request: POST https://accounts.spotify.com/api/token "HTTP/1.1 200 OK"
+2026-12-18 11:10:20,419 [INFO] httpx: HTTP Request: GET https://itunes.apple.com/search?term=chal+tere+ishq+mein&media=music&entity=song&limit=3&offset=0 "HTTP/1.1 200 OK"
+2026-12-18 11:10:20,422 [INFO] httpx: HTTP Request: GET https://api.spotify.com/v1/search?q=chal+tere+ishq+mein&type=track&limit=3&offset=0 "HTTP/1.1 403 Forbidden"
+2026-12-18 11:10:20,528 [INFO] httpx: HTTP Request: GET https://musicbrainz.org/ws/2/recording/?query=recording%3Achal+tere+ishq+mein+OR+artist%3Achal+tere+ishq+mein&fmt=json&limit=3&offset=0 "HTTP/1.1 200 OK"
+2026-12-18 11:10:20,726 [INFO] httpx: HTTP Request: GET https://api.jamendo.com/v3.0/tracks/?client_id=126b177b&format=jsonpretty&limit=3&offset=0&namesearch=chal+tere+ishq+mein&include=musicinfo&audioformat=mp32 "HTTP/1.1 200 OK"
+2026-12-18 11:10:20,791 [INFO] httpx: HTTP Request: GET https://archive.org/advancedsearch.php?q=mediatype%3A%28audio%29+AND+format%3A%28MP3%29+AND+%28chal+tere+ishq+mein%29&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=creator&fl%5B%5D=album&fl%5B%5D=year&fl%5B%5D=genre&fl%5B%5D=language&rows=3&page=1&output=json "HTTP/1.1 200 OK"
+2026-12-18 11:10:21,135 [INFO] httpx: HTTP Request: GET https://archive.org/metadata/best-of-2018-bollywood-songs/files "HTTP/1.1 200 OK"
+2026-12-18 11:10:21,990 [INFO] httpx: HTTP Request: GET https://archive.org/metadata/best-of-2013-bollywood-songs/files "HTTP/1.1 200 OK"
+2026-12-18 11:10:22,496 [INFO] httpx: HTTP Request: GET https://archive.org/metadata/best-of-2000bollywood-songs/files "HTTP/1.1 200 OK"
+2026-12-18 11:12:05,314 [INFO] services.downloader: YouTube cookie source detected: firefox browser
+2026-12-18 11:12:09,730 [WARNING] services.downloader: yt-dlp tv+android player attempt failed for https://www.youtube.com/watch?v=iB4S6giOpfs: [0;31mERROR:[0m [youtube] iB4S6giOpfs: The page needs to be reloaded.
+2026-12-18 11:12:12,336 [WARNING] services.downloader: yt-dlp ios/mweb player attempt failed for https://www.youtube.com/watch?v=iB4S6giOpfs: [0;31mERROR:[0m [youtube] iB4S6giOpfs: Requested format is not available. Use --list-formats for a list of available formats
+2026-12-18 11:12:19,513 [INFO] httpx: HTTP Request: GET https://i.ytimg.com/vi/iB4S6giOpfs/hqdefault.jpg "HTTP/1.1 200 OK"
+2026-12-18 11:18:08,996 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
+2026-12-18 11:27:39,401 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
+2026-12-18 11:30:44,715 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
+2026-12-18 11:44:29,718 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
+2026-12-18 11:44:34,453 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
+2026-12-18 11:47:05,890 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
+2026-12-18 11:47:17,238 [INFO] services.downloader: YouTube cookie source detected: firefox browser
+2026-12-18 11:47:32,327 [WARNING] services.downloader: yt-dlp tv+android player attempt failed for https://www.youtube.com/watch?v=lAUf0q711Ew: [0;31mERROR:[0m [youtube] lAUf0q711Ew: The page needs to be reloaded.
+2026-12-18 11:47:35,055 [WARNING] services.downloader: yt-dlp ios/mweb player attempt failed for https://www.youtube.com/watch?v=lAUf0q711Ew: [0;31mERROR:[0m [youtube] lAUf0q711Ew: Requested format is not available. Use --list-formats for a list of available formats
+2026-12-18 11:47:37,041 [WARNING] services.downloader: yt-dlp default attempt failed for https://www.youtube.com/watch?v=lAUf0q711Ew: [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
+2026-12-18 11:47:37,042 [INFO] services.downloader: Attempting cloud streaming proxy fallback for video lAUf0q711Ew
+2026-12-18 11:47:38,029 [INFO] httpx: HTTP Request: GET https://api.piped.private.coffee/streams/lAUf0q711Ew "HTTP/1.1 500 Internal Server Error"
+2026-12-18 11:47:38,565 [INFO] httpx: HTTP Request: GET https://pipedapi.kavin.rocks/streams/lAUf0q711Ew "HTTP/1.1 525 <none>"
+2026-12-18 11:47:42,495 [INFO] httpx: HTTP Request: GET https://pipedapi.tokhmi.xyz/streams/lAUf0q711Ew "HTTP/1.1 200 OK"
+2026-12-18 11:47:43,932 [INFO] httpx: HTTP Request: GET https://inv.nadeko.net/api/v1/videos/lAUf0q711Ew "HTTP/1.1 401 Service Unavailable"
+2026-12-18 11:47:45,158 [INFO] httpx: HTTP Request: GET https://invidious.nerdvpn.de/api/v1/videos/lAUf0q711Ew "HTTP/1.1 403 Forbidden"
+2026-12-18 11:47:45,163 [INFO] services.downloader: Initial stream failed for 'SANAK  | 3:00 AM Sessions'. Starting auto-retry with alternative search terms...
+2026-12-18 11:47:47,130 [INFO] services.downloader: Auto-retrying with alternative match: SANAK  | 3:00 AM Sessions
+2026-12-18 11:47:51,497 [WARNING] services.downloader: yt-dlp tv+android player attempt failed for https://www.youtube.com/watch?v=lAUf0q711Ew: [0;31mERROR:[0m [youtube] lAUf0q711Ew: The page needs to be reloaded.
+2026-12-18 11:47:54,158 [WARNING] services.downloader: yt-dlp ios/mweb player attempt failed for https://www.youtube.com/watch?v=lAUf0q711Ew: [0;31mERROR:[0m [youtube] lAUf0q711Ew: Requested format is not available. Use --list-formats for a list of available formats
+2026-12-18 11:48:00,410 [INFO] httpx: HTTP Request: GET https://i.ytimg.com/vi_webp/lAUf0q711Ew/maxresdefault.webp "HTTP/1.1 200 OK"
+2026-12-18 11:49:54,311 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db

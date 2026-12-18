@@ -243,6 +243,7 @@ class YouTubeMusicProvider(BaseMusicProvider):
                 "quiet": True,
                 "no_warnings": True,
                 "noprogress": True,
+                "logger": __import__("services.downloader", fromlist=["_SilentYdlLogger"])._SilentYdlLogger(),
                 "extract_flat": True,
                 "skip_download": True,
                 "ignore_no_formats_error": True,

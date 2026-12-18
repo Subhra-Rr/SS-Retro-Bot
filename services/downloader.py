@@ -28,6 +28,22 @@ from utils.security import sanitize_filename
 logger = logging.getLogger(__name__)
 
 
+class _SilentYdlLogger:
+    """Suppress yt-dlp direct stdout/stderr noise during client fallback attempts."""
+
+    def debug(self, msg: str) -> None:
+        pass
+
+    def info(self, msg: str) -> None:
+        pass
+
+    def warning(self, msg: str) -> None:
+        logger.debug("yt-dlp warning: %s", msg)
+
+    def error(self, msg: str) -> None:
+        logger.debug("yt-dlp error: %s", msg)
+
+
 def license_allows_delivery(track: UnifiedTrack) -> tuple[bool, str]:
     """
     Verify whether the track has authorized permissions for complete full audio delivery.
@@ -225,6 +241,7 @@ class AudioDownloader:
             "postprocessors": [postprocessor],
             "quiet": True,
             "no_warnings": True,
+            "logger": _SilentYdlLogger(),
             "geo_bypass": True,
             "nocheckcertificate": True,
             "socket_timeout": 35,
