@@ -798,3 +798,28 @@ task: <Task pending name='Task-8' coro=<post_init.<locals>._periodic_stale_cache
 2026-11-13 17:44:54 [INFO] telegram.ext.Application: Application.stop() complete
 2026-11-13 17:44:54 [ERROR] asyncio: Task was destroyed but it is pending!
 task: <Task pending name='Task-8' coro=<post_init.<locals>._periodic_stale_cache_cleaner() running at D:\SS Retro Bot\bot.py:137> wait_for=<Future pending cb=[Task.task_wakeup()]>>
+2026-12-18 10:35:34 [INFO] ss_retro_bot: Starting SS Retro Bot...
+2026-12-18 10:35:34 [INFO] ss_retro_bot: Initializing database...
+2026-12-18 10:35:34 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
+2026-12-18 10:35:34 [INFO] ss_retro_bot: Active providers (6): YouTube Music, Internet Archive, iTunes, Jamendo, Spotify, MusicBrainz
+2026-12-18 10:35:34 [INFO] ss_retro_bot: Full audio delivery providers (3): YouTube Music, Internet Archive, Jamendo
+2026-12-18 10:35:34 [INFO] ss_retro_bot: Telegram API credentials configured (API ID: 34338345)
+2026-12-18 10:35:34 [INFO] ss_retro_bot: Configuration validated. Initializing Telegram application...
+2026-12-18 10:35:34 [INFO] ss_retro_bot: Starting Telegram polling. Press Ctrl+C to terminate.
+2026-12-18 10:35:38 [INFO] ss_retro_bot: Telegram command menu & menu button registered: ['start', 'search', 'artist', 'playlist', 'stats', 'charts', 'history', 'help']
+2026-12-18 10:35:38 [INFO] database: Purged search cache database table.
+2026-12-18 10:35:39 [INFO] telegram.ext.Application: Application started
+2026-12-18 10:44:18 [INFO] services.search_engine: Direct YouTube URL detected: https://youtu.be/lAUf0q711Ew?si=JXAEdlnRL2fyCbxI
+2026-12-18 10:44:26 [ERROR] services.providers.youtube_music: Failed to extract YouTube URL https://www.youtube.com/watch?v=lAUf0q711Ew: [0;31mERROR:[0m [youtube] lAUf0q711Ew: Requested format is not available. Use --list-formats for a list of available formats
+2026-12-18 10:44:43 [INFO] services.telegram_delivery: Downloading track yt_lAUf0q711Ew (mp3, 320 kbps)
+2026-12-18 10:44:43 [INFO] services.downloader: YouTube cookie source detected: firefox browser
+2026-12-18 10:44:47 [WARNING] services.downloader: yt-dlp tv+android player attempt failed for https://www.youtube.com/watch?v=lAUf0q711Ew: [0;31mERROR:[0m [youtube] lAUf0q711Ew: The page needs to be reloaded.
+2026-12-18 10:44:50 [WARNING] services.downloader: yt-dlp ios/mweb player attempt failed for https://www.youtube.com/watch?v=lAUf0q711Ew: [0;31mERROR:[0m [youtube] lAUf0q711Ew: Requested format is not available. Use --list-formats for a list of available formats
+2026-12-18 10:44:52 [WARNING] services.downloader: yt-dlp default attempt failed for https://www.youtube.com/watch?v=lAUf0q711Ew: [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
+2026-12-18 10:44:52 [INFO] services.downloader: Attempting cloud streaming proxy fallback for video lAUf0q711Ew
+2026-12-18 10:44:58 [INFO] services.downloader: Initial stream failed for 'SANAK  | 3:00 AM Sessions'. Starting auto-retry with alternative search terms...
+2026-12-18 10:45:00 [INFO] services.downloader: Auto-retrying with alternative match: SANAK  | 3:00 AM Sessions
+2026-12-18 10:45:03 [WARNING] services.downloader: yt-dlp tv+android player attempt failed for https://www.youtube.com/watch?v=lAUf0q711Ew: [0;31mERROR:[0m [youtube] lAUf0q711Ew: The page needs to be reloaded.
+2026-12-18 10:45:06 [WARNING] services.downloader: yt-dlp ios/mweb player attempt failed for https://www.youtube.com/watch?v=lAUf0q711Ew: [0;31mERROR:[0m [youtube] lAUf0q711Ew: Requested format is not available. Use --list-formats for a list of available formats
+2026-12-18 10:55:52 [ERROR] services.providers.youtube_music: Failed to extract YouTube URL https://www.youtube.com/watch?v=lAUf0q711Ew: [0;31mERROR:[0m [youtube] lAUf0q711Ew: Requested format is not available. Use --list-formats for a list of available formats
+2026-12-18 11:03:17,127 [INFO] services.downloader: YouTube cookie source detected: firefox browser

@@ -236,25 +236,52 @@ class YouTubeMusicProvider(BaseMusicProvider):
         clean_url = f"https://www.youtube.com/watch?v={video_id}" if video_id else url.strip()
 
         def _get_info():
+            from services.downloader import AudioDownloader
+
+            cookie_opts = AudioDownloader._get_cookie_opts()
             ydl_opts = {
                 "quiet": True,
                 "no_warnings": True,
+                "noprogress": True,
                 "extract_flat": True,
                 "skip_download": True,
+                "ignore_no_formats_error": True,
                 "geo_bypass": True,
                 "nocheckcertificate": True,
-                "extractor_args": {
-                    "youtube": {
-                        "player_client": ["android", "ios", "mweb", "web"],
-                    }
-                },
+                **cookie_opts,
             }
+            for client_list in (["tv", "android", "web"], ["ios", "mweb"], None):
+                opts = dict(ydl_opts)
+                if client_list:
+                    opts["extractor_args"] = {"youtube": {"player_client": client_list}}
+                try:
+                    with yt_dlp.YoutubeDL(opts) as ydl:
+                        info = ydl.extract_info(clean_url, download=False)
+                        if info:
+                            return info
+                except Exception as e:
+                    logger.debug("yt-dlp URL info attempt (%s) failed for %s: %s", client_list, clean_url, e)
+
+            # Lightweight oEmbed fallback so valid YouTube URLs always resolve cleanly
             try:
-                with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                    return ydl.extract_info(clean_url, download=False)
-            except Exception as e:
-                logger.error("Failed to extract YouTube URL %s: %s", clean_url, e)
-                return None
+                import httpx
+                resp = httpx.get(
+                    f"https://www.youtube.com/oembed?url={clean_url}&format=json",
+                    timeout=6.0,
+                    follow_redirects=True,
+                )
+                if resp.status_code == 200:
+                    data = resp.json()
+                    return {
+                        "id": video_id,
+                        "title": data.get("title") or "YouTube Audio",
+                        "uploader": data.get("author_name") or "YouTube",
+                        "thumbnail": data.get("thumbnail_url"),
+                    }
+            except Exception as oe:
+                logger.debug("YouTube oEmbed fallback failed for %s: %s", clean_url, oe)
+
+            return None
 
         info = await asyncio.to_thread(_get_info)
         if info:
