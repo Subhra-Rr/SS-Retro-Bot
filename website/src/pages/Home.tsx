@@ -14,6 +14,7 @@ import { Meta } from "../components/Meta";
 import { Terminal } from "../components/Terminal";
 import { EngineDemo } from "../components/EngineDemo";
 import { PrivacyFlow } from "../components/PrivacyFlow";
+import { QuickLauncher } from "../components/QuickLauncher";
 import { BOT_HANDLE, REPO, TELEGRAM_BOT, VERSION } from "../config";
 import { External } from "../App";
 
@@ -131,6 +132,8 @@ export default function Home() {
             <ArrowRight size={16} />
           </Link>
         </div>
+
+        <QuickLauncher />
       </section>
 
       {/* Panoramic Workspace: Terminal + Bot Identity Card */}
