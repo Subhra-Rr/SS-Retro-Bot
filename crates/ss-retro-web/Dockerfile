@@ -11,7 +11,7 @@ WORKDIR /app
 COPY Cargo.toml ./
 COPY crates/ ./crates/
 COPY --from=frontend /app/website/dist ./website/dist
-RUN cargo build --release -p ss-retro-web
+RUN cargo build --release -p ss-retro-web --features embed-ui
 
 FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*

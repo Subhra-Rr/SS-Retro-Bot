@@ -1,17 +1,21 @@
 use std::net::SocketAddr;
 
 use axum::{
-    extract::Path,
     http::{header, HeaderValue, StatusCode},
     response::{IntoResponse, Response},
     routing::get,
     Json, Router,
 };
 use clap::Parser;
-use rust_embed::Embed;
 use serde::Serialize;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
+#[cfg(feature = "embed-ui")]
+use axum::extract::Path;
+#[cfg(feature = "embed-ui")]
+use rust_embed::Embed;
+
+#[cfg(feature = "embed-ui")]
 #[derive(Embed)]
 #[folder = "../../website/dist"]
 struct WebsiteAssets;
@@ -121,6 +125,7 @@ fn with_security_headers(mut res: Response) -> Response {
     res
 }
 
+#[cfg(feature = "embed-ui")]
 fn serve_embedded_path(path: &str) -> Response {
     let trimmed = path.trim_start_matches('/');
     let asset = WebsiteAssets::get(trimmed).or_else(|| WebsiteAssets::get("index.html"));
@@ -151,12 +156,25 @@ fn serve_embedded_path(path: &str) -> Response {
     }
 }
 
+#[cfg(feature = "embed-ui")]
 async fn index_handler() -> Response {
     serve_embedded_path("index.html")
 }
 
+#[cfg(feature = "embed-ui")]
 async fn static_handler(Path(path): Path<String>) -> Response {
     serve_embedded_path(&path)
+}
+
+#[cfg(not(feature = "embed-ui"))]
+async fn api_root_handler() -> Response {
+    with_security_headers(
+        (
+            StatusCode::OK,
+            "ss-retro-web API service is running. Endpoints: /api/health, /api/bot-info, /api/features",
+        )
+            .into_response(),
+    )
 }
 
 #[tokio::main]
@@ -172,9 +190,15 @@ async fn main() -> anyhow::Result<()> {
     let app = Router::new()
         .route("/api/health", get(api_health))
         .route("/api/bot-info", get(api_bot_info))
-        .route("/api/features", get(api_features))
+        .route("/api/features", get(api_features));
+
+    #[cfg(feature = "embed-ui")]
+    let app = app
         .route("/", get(index_handler))
         .route("/{*path}", get(static_handler));
+
+    #[cfg(not(feature = "embed-ui"))]
+    let app = app.route("/", get(api_root_handler));
 
     tracing::info!("SS Retro Bot Rust Web Portal listening on http://{}", addr);
     let listener = tokio::net::TcpListener::bind(addr).await?;
