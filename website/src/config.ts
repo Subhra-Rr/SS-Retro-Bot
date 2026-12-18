@@ -1,22 +1,16 @@
 export const REPO = "https://github.com/Subhra-Rr/SS-Retro-Bot";
+export const RAW =
+  "https://raw.githubusercontent.com/Subhra-Rr/SS-Retro-Bot/master";
 export const TELEGRAM_BOT = "https://t.me/ss_retro_bot";
 export const BOT_HANDLE = "@ss_retro_bot";
 export const VERSION = "v2.0.0";
 
-export const cloneCommand = `git clone ${REPO}.git
-cd SS-Retro-Bot`;
+// One-line zero-git installers (paste directly into terminal — no git clone needed)
+export const installWindows = `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm ${RAW}/install.ps1 | iex"`;
 
-export const installWindows = `git clone ${REPO}.git
-cd SS-Retro-Bot
-python -m venv .venv
-.\\.venv\\Scripts\\pip.exe install -r requirements.txt
-.\\.venv\\Scripts\\python.exe bot.py`;
+export const installLinux = `curl -fsSL ${RAW}/install.sh | bash`;
 
-export const installLinux = `git clone ${REPO}.git
-cd SS-Retro-Bot
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python bot.py`;
+export const installMacos = `curl -fsSL ${RAW}/install.sh | bash`;
 
 export const rustWebRun = `cd website
 npm install

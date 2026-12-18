@@ -7,6 +7,7 @@ import {
   REPO,
   VERSION,
   installLinux,
+  installMacos,
   installWindows,
   rustWebRun,
 } from "../config";
@@ -32,20 +33,36 @@ export default function Downloads() {
         ? "macos"
         : suggested;
 
+  const platformCommand =
+    activePlatform === "windows"
+      ? installWindows
+      : activePlatform === "macos"
+        ? installMacos
+        : installLinux;
+
+  const platformLabel =
+    activePlatform === "windows"
+      ? "Windows — Command Prompt (cmd) or PowerShell"
+      : activePlatform === "macos"
+        ? "macOS — Terminal (zsh / bash)"
+        : "Linux — Terminal (bash / zsh)";
+
   return (
     <div className="container" style={{ paddingTop: "48px" }}>
       <Meta
-        title="Download & Self-Host — SS Retro Bot"
-        description="Install SS Retro Bot on Windows, Linux, or macOS and build the Rust Axum open web portal."
+        title="Install ss-retro CLI — SS Retro Bot"
+        description="Install the animated SS Retro CLI on Windows, Linux, or macOS with a single command — no Git clone required."
       />
 
-      <span className="eyebrow">Self-Host &amp; Deploy • {VERSION}</span>
+      <span className="eyebrow">1-Command CLI Installer • {VERSION}</span>
       <h1 style={{ fontSize: "clamp(34px, 5vw, 54px)", marginBottom: "16px" }}>
-        Run SS Retro Bot &amp; the Rust Web Portal
+        Install <code>ss-retro</code> in One Command
       </h1>
-      <p className="muted" style={{ maxWidth: "700px", marginBottom: "28px" }}>
-        Suggested for your browser: <strong>{suggested.toUpperCase()}</strong>.
-        Choose a platform below to copy the exact setup commands from{" "}
+      <p className="muted" style={{ maxWidth: "720px", marginBottom: "28px" }}>
+        Suggested for your OS: <strong>{suggested.toUpperCase()}</strong>. No{" "}
+        <code>git clone</code> required — copy the command for your OS, paste it
+        into your Command Prompt or Terminal, and then type{" "}
+        <code>ss-retro</code>. Source:{" "}
         <External href={REPO} className="underline">
           {REPO}
         </External>
@@ -59,51 +76,56 @@ export default function Downloads() {
           className={activePlatform === "windows" ? "btn-primary" : "btn-secondary"}
         >
           <Monitor size={16} />
-          <span>Windows (x86_64)</span>
+          <span>Windows (cmd / PowerShell)</span>
         </Link>
         <Link
           to="/download/linux"
           className={activePlatform === "linux" ? "btn-primary" : "btn-secondary"}
         >
           <TerminalIcon size={16} />
-          <span>Linux (x86_64)</span>
+          <span>Linux (Terminal)</span>
         </Link>
         <Link
           to="/download/macos"
           className={activePlatform === "macos" ? "btn-primary" : "btn-secondary"}
         >
           <Server size={16} />
-          <span>macOS (Source)</span>
+          <span>macOS (Terminal)</span>
         </Link>
       </div>
 
       <div style={{ display: "grid", gap: "24px" }}>
         <div className="panel">
           <h2 style={{ fontSize: "24px", marginBottom: "10px" }}>
-            1. Bot Runtime Setup ({activePlatform.toUpperCase()})
+            1. Copy &amp; Paste into {activePlatform.toUpperCase()}
           </h2>
           <p className="muted" style={{ marginBottom: "18px", fontSize: "14px" }}>
-            Requires Python 3.11+, FFmpeg on PATH, and a Telegram Bot Token in{" "}
-            <code>.env</code>.
+            Automatically downloads SS Retro Studio, sets up Python + audio
+            dependencies with live progress, stores files in your user folder,
+            and registers the global <code>ss-retro</code> command. Requires
+            Python 3.11+ and FFmpeg.
           </p>
-          <Command
-            label={
-              activePlatform === "windows"
-                ? "PowerShell (Windows)"
-                : "Terminal (Linux / macOS)"
-            }
-            code={activePlatform === "windows" ? installWindows : installLinux}
-          />
+          <Command label={platformLabel} code={platformCommand} />
         </div>
 
         <div className="panel">
           <h2 style={{ fontSize: "24px", marginBottom: "10px" }}>
-            2. Rust Axum + React Open Web Portal
+            2. All 3 OS Install Commands
+          </h2>
+          <div style={{ display: "grid", gap: "16px", marginTop: "14px" }}>
+            <Command label="Windows (Command Prompt or PowerShell)" code={installWindows} />
+            <Command label="Linux (bash / zsh)" code={installLinux} />
+            <Command label="macOS (Terminal)" code={installMacos} />
+          </div>
+        </div>
+
+        <div className="panel">
+          <h2 style={{ fontSize: "24px", marginBottom: "10px" }}>
+            3. Rust Axum + React Open Web Portal (Developers)
           </h2>
           <p className="muted" style={{ marginBottom: "18px", fontSize: "14px" }}>
             Build the React 19 frontend and embed it into the single-binary{" "}
-            <code>ss-retro-web</code> Rust Axum server, or deploy{" "}
-            <code>website/</code> directly to Vercel / Netlify / Cloudflare Pages.
+            <code>ss-retro-web</code> Rust Axum server.
           </p>
           <Command label="Build & Run Rust Axum Server" code={rustWebRun} />
         </div>

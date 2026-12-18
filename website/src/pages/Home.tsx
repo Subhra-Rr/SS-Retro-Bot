@@ -15,7 +15,16 @@ import { Terminal } from "../components/Terminal";
 import { EngineDemo } from "../components/EngineDemo";
 import { PrivacyFlow } from "../components/PrivacyFlow";
 import { QuickLauncher } from "../components/QuickLauncher";
-import { BOT_HANDLE, REPO, TELEGRAM_BOT, VERSION } from "../config";
+import { Command } from "../components/Command";
+import {
+  BOT_HANDLE,
+  REPO,
+  TELEGRAM_BOT,
+  VERSION,
+  installLinux,
+  installMacos,
+  installWindows,
+} from "../config";
 import { External } from "../App";
 
 const FEATURE_HIGHLIGHTS = [
@@ -134,6 +143,39 @@ export default function Home() {
         </div>
 
         <QuickLauncher />
+
+        {/* 1-Line Zero-Git CLI Installers for Windows, Linux, macOS */}
+        <div className="panel" style={{ marginTop: "20px" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: "8px",
+              marginBottom: "14px",
+            }}
+          >
+            <div>
+              <strong style={{ fontSize: "16px" }}>
+                Install <code>ss-retro</code> CLI on Any Laptop or Desktop
+              </strong>
+              <p className="muted" style={{ fontSize: "13px", marginTop: "4px" }}>
+                No <code>git clone</code> required — paste one command in your
+                terminal, then type <code>ss-retro</code>.
+              </p>
+            </div>
+            <Link to="/download" className="btn-secondary">
+              <span>Full OS Guide</span>
+              <ArrowRight size={14} />
+            </Link>
+          </div>
+          <div style={{ display: "grid", gap: "12px" }}>
+            <Command label="Windows (Command Prompt / PowerShell)" code={installWindows} />
+            <Command label="Linux (Terminal)" code={installLinux} />
+            <Command label="macOS (Terminal)" code={installMacos} />
+          </div>
+        </div>
       </section>
 
       {/* Panoramic Workspace: Terminal + Bot Identity Card */}
