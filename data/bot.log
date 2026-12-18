@@ -722,3 +722,79 @@ NameError: name 'format_duration' is not defined
 2026-11-03 13:48:36 [INFO] ss_retro_bot: Telegram API credentials configured (API ID: 34338345)
 2026-11-03 13:49:57 [INFO] telegram.ext.Application: Application is stopping. This might take a moment.
 2026-11-03 13:49:57 [INFO] telegram.ext.Application: Application.stop() complete
+2026-11-03 14:22:17 [INFO] ss_retro_bot: Starting SS Retro Bot...
+2026-11-03 14:22:17 [INFO] ss_retro_bot: Initializing database...
+2026-11-03 14:22:17 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
+2026-11-03 14:22:17 [INFO] ss_retro_bot: Active providers (6): YouTube Music, Internet Archive, iTunes, Jamendo, Spotify, MusicBrainz
+2026-11-03 14:22:17 [INFO] ss_retro_bot: Full audio delivery providers (3): YouTube Music, Internet Archive, Jamendo
+2026-11-03 14:22:17 [INFO] ss_retro_bot: Telegram API credentials configured (API ID: 34338345)
+2026-11-03 14:22:17 [INFO] ss_retro_bot: Configuration validated. Initializing Telegram application...
+2026-11-03 14:22:17 [INFO] ss_retro_bot: Starting Telegram polling. Press Ctrl+C to terminate.
+2026-11-03 14:22:19 [INFO] ss_retro_bot: Telegram command menu & menu button registered: ['start', 'search', 'artist', 'playlist', 'stats', 'charts', 'history', 'help']
+2026-11-03 14:22:19 [INFO] database: Purged search cache database table.
+2026-11-03 14:22:19 [INFO] telegram.ext.Application: Application started
+2026-11-03 14:31:02 [INFO] services.telegram_delivery: Downloading track yt_oSmhTO104NU (mp3, 320 kbps)
+2026-11-03 14:31:02 [INFO] services.downloader: YouTube cookie source detected: firefox browser
+2026-11-03 14:34:36 [INFO] services.telegram_delivery: Downloading track yt_81qmmlsIE3k (mp3, 320 kbps)
+2026-11-03 14:35:30 [INFO] services.telegram_delivery: Downloading track yt_WWZxDA81JFk (mp3, 320 kbps)
+2026-11-03 14:39:18 [INFO] services.telegram_delivery: Downloading track yt_Of0o4A1QEtU (mp3, 320 kbps)
+2026-11-03 15:15:53 [INFO] services.telegram_delivery: Downloading track yt_cPRXjnaFG2c (mp3, 320 kbps)
+2026-11-03 15:18:37 [INFO] services.telegram_delivery: Downloading track yt_xDdinH2sqMk (mp3, 320 kbps)
+2026-11-03 15:23:39 [INFO] services.telegram_delivery: Downloading track yt_nk6brlfac4c (mp3, 320 kbps)
+2026-11-03 15:25:57 [INFO] telegram.ext.Application: Application is stopping. This might take a moment.
+2026-11-03 15:25:57 [INFO] telegram.ext.Application: Application.stop() complete
+2026-11-03 15:25:57 [ERROR] asyncio: Task was destroyed but it is pending!
+task: <Task pending name='Task-8' coro=<post_init.<locals>._periodic_stale_cache_cleaner() running at D:\SS Retro Bot\bot.py:137> wait_for=<Future pending cb=[Task.task_wakeup()]>>
+2026-11-10 18:02:21 [INFO] ss_retro_bot: Starting SS Retro Bot...
+2026-11-10 18:02:21 [INFO] ss_retro_bot: Initializing database...
+2026-11-10 18:02:21 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
+2026-11-10 18:02:21 [INFO] ss_retro_bot: Active providers (6): YouTube Music, Internet Archive, iTunes, Jamendo, Spotify, MusicBrainz
+2026-11-10 18:02:21 [INFO] ss_retro_bot: Full audio delivery providers (3): YouTube Music, Internet Archive, Jamendo
+2026-11-10 18:02:21 [INFO] ss_retro_bot: Telegram API credentials configured (API ID: 34338345)
+2026-11-10 18:02:21 [INFO] ss_retro_bot: Configuration validated. Initializing Telegram application...
+2026-11-10 18:02:21 [INFO] ss_retro_bot: Starting Telegram polling. Press Ctrl+C to terminate.
+2026-11-10 18:02:25 [INFO] ss_retro_bot: Telegram command menu & menu button registered: ['start', 'search', 'artist', 'playlist', 'stats', 'charts', 'history', 'help']
+2026-11-10 18:02:25 [INFO] database: Purged search cache database table.
+2026-11-10 18:02:25 [INFO] telegram.ext.Application: Application started
+2026-11-10 18:03:55 [INFO] services.telegram_delivery: Downloading track yt_ij1OKeh-qjM (mp3, 320 kbps)
+2026-11-10 18:03:55 [INFO] services.downloader: YouTube cookie source detected: firefox browser
+2026-11-10 18:09:51 [INFO] services.telegram_delivery: Downloading track yt_-Cb3116kkAY (mp3, 320 kbps)
+2026-11-10 19:03:47 [INFO] telegram.ext.Application: Application is stopping. This might take a moment.
+2026-11-10 19:03:47 [INFO] telegram.ext.Application: Application.stop() complete
+2026-11-10 19:03:47 [ERROR] asyncio: Task was destroyed but it is pending!
+task: <Task pending name='Task-8' coro=<post_init.<locals>._periodic_stale_cache_cleaner() running at D:\SS Retro Bot\bot.py:137> wait_for=<Future pending cb=[Task.task_wakeup()]>>
+2026-11-11 19:46:52 [INFO] ss_retro_bot: Starting SS Retro Bot...
+2026-11-11 19:46:52 [INFO] ss_retro_bot: Initializing database...
+2026-11-11 19:46:52 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
+2026-11-11 19:46:52 [INFO] ss_retro_bot: Active providers (6): YouTube Music, Internet Archive, iTunes, Jamendo, Spotify, MusicBrainz
+2026-11-11 19:46:52 [INFO] ss_retro_bot: Full audio delivery providers (3): YouTube Music, Internet Archive, Jamendo
+2026-11-11 19:46:52 [INFO] ss_retro_bot: Telegram API credentials configured (API ID: 34338345)
+2026-11-11 19:46:52 [INFO] ss_retro_bot: Configuration validated. Initializing Telegram application...
+2026-11-11 19:46:52 [INFO] ss_retro_bot: Starting Telegram polling. Press Ctrl+C to terminate.
+2026-11-11 19:46:55 [INFO] ss_retro_bot: Telegram command menu & menu button registered: ['start', 'search', 'artist', 'playlist', 'stats', 'charts', 'history', 'help']
+2026-11-11 19:46:55 [INFO] database: Purged search cache database table.
+2026-11-11 19:46:55 [INFO] telegram.ext.Application: Application started
+2026-11-11 19:47:36 [INFO] services.search_engine: Direct YouTube URL detected: https://youtu.be/odvU5AWP7uk?si=gRodGneiXc_YY7xz
+2026-11-11 19:48:18 [INFO] services.telegram_delivery: Downloading track yt_odvU5AWP7uk (mp3, 320 kbps)
+2026-11-11 19:48:19 [INFO] services.downloader: YouTube cookie source detected: firefox browser
+2026-11-11 20:39:43 [INFO] telegram.ext.Application: Application is stopping. This might take a moment.
+2026-11-11 20:39:43 [INFO] telegram.ext.Application: Application.stop() complete
+2026-11-11 20:39:43 [ERROR] asyncio: Task was destroyed but it is pending!
+task: <Task pending name='Task-8' coro=<post_init.<locals>._periodic_stale_cache_cleaner() running at D:\SS Retro Bot\bot.py:137> wait_for=<Future pending cb=[Task.task_wakeup()]>>
+2026-11-13 17:39:45 [INFO] ss_retro_bot: Starting SS Retro Bot...
+2026-11-13 17:39:45 [INFO] ss_retro_bot: Initializing database...
+2026-11-13 17:39:45 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
+2026-11-13 17:39:45 [INFO] ss_retro_bot: Active providers (6): YouTube Music, Internet Archive, iTunes, Jamendo, Spotify, MusicBrainz
+2026-11-13 17:39:45 [INFO] ss_retro_bot: Full audio delivery providers (3): YouTube Music, Internet Archive, Jamendo
+2026-11-13 17:39:45 [INFO] ss_retro_bot: Telegram API credentials configured (API ID: 34338345)
+2026-11-13 17:39:45 [INFO] ss_retro_bot: Configuration validated. Initializing Telegram application...
+2026-11-13 17:39:45 [INFO] ss_retro_bot: Starting Telegram polling. Press Ctrl+C to terminate.
+2026-11-13 17:40:00 [INFO] ss_retro_bot: Telegram command menu & menu button registered: ['start', 'search', 'artist', 'playlist', 'stats', 'charts', 'history', 'help']
+2026-11-13 17:40:00 [INFO] database: Purged search cache database table.
+2026-11-13 17:40:08 [INFO] telegram.ext.Application: Application started
+2026-11-13 17:41:45 [INFO] services.telegram_delivery: Downloading track yt_M9iNKQRbyns (mp3, 320 kbps)
+2026-11-13 17:41:45 [INFO] services.downloader: YouTube cookie source detected: firefox browser
+2026-11-13 17:44:54 [INFO] telegram.ext.Application: Application is stopping. This might take a moment.
+2026-11-13 17:44:54 [INFO] telegram.ext.Application: Application.stop() complete
+2026-11-13 17:44:54 [ERROR] asyncio: Task was destroyed but it is pending!
+task: <Task pending name='Task-8' coro=<post_init.<locals>._periodic_stale_cache_cleaner() running at D:\SS Retro Bot\bot.py:137> wait_for=<Future pending cb=[Task.task_wakeup()]>>

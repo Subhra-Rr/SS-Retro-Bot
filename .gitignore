@@ -35,3 +35,9 @@ htmlcov/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Website & Rust build artifacts
+website/node_modules/
+website/dist/
+target/
+Cargo.lock
