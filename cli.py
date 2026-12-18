@@ -42,11 +42,7 @@ from utils.security import sanitize_filename, sanitize_query
 from utils.spell_checker import correct_spelling
 
 CLI_USER_ID = 0
-DEFAULT_OUTPUT_DIR = (
-    Path("D:/SSRetroBot/Downloads")
-    if sys.platform == "win32"
-    else Path.home() / "Downloads" / "SSRetroBot"
-)
+DEFAULT_OUTPUT_DIR = BASE_DIR / "Downloads"
 
 # SS Retro Signature RGB-Fade Palette (Mint -> Cyan -> Lilac -> Rose -> Peach -> Coral)
 PALETTE = [

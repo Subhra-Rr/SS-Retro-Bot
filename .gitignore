@@ -41,3 +41,4 @@ website/node_modules/
 website/dist/
 target/
 Cargo.lock
+Downloads/

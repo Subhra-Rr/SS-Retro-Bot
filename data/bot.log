@@ -859,3 +859,4 @@ task: <Task pending name='Task-8' coro=<post_init.<locals>._periodic_stale_cache
 2026-12-18 11:47:54,158 [WARNING] services.downloader: yt-dlp ios/mweb player attempt failed for https://www.youtube.com/watch?v=lAUf0q711Ew: [0;31mERROR:[0m [youtube] lAUf0q711Ew: Requested format is not available. Use --list-formats for a list of available formats
 2026-12-18 11:48:00,410 [INFO] httpx: HTTP Request: GET https://i.ytimg.com/vi_webp/lAUf0q711Ew/maxresdefault.webp "HTTP/1.1 200 OK"
 2026-12-18 11:49:54,311 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
+2026-12-18 11:54:31,914 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
