@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  python-tests:
+    name: Python Bot & CLI Checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Syntax & compile check
+        run: |
+          python -c "
+          import glob
+          files = [f for f in glob.glob('**/*.py', recursive=True) if '.venv' not in f]
+          for f in files:
+              compile(open(f, encoding='utf-8').read(), f, 'exec')
+          print(f'Compiled {len(files)} Python files OK')
+          "
+      - name: Run pytest suite
+        run: pytest -p no:cacheprovider tests/test_config.py tests/test_audio_validator.py
+      - name: Verify CLI doctor
+        run: python cli.py --doctor
+
+  website-build:
+    name: Website Typecheck & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+
+  rust-web-build:
+    name: Rust Axum Server Check
+    needs: website-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo check --workspace
+      - run: cargo build --release -p ss-retro-web

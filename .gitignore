@@ -42,3 +42,6 @@ website/dist/
 target/
 Cargo.lock
 Downloads/
+dist/
+build/
+*.spec
