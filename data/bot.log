@@ -922,3 +922,50 @@ task: <Task pending name='Task-8' coro=<post_init.<locals>._periodic_stale_cache
 2026-12-19 22:12:51,284 [WARNING] services.downloader: yt-dlp ios/mweb player attempt failed for https://www.youtube.com/watch?v=gB2zKZxESTg: [0;31mERROR:[0m [youtube] gB2zKZxESTg: Requested format is not available. Use --list-formats for a list of available formats
 2026-12-19 22:12:58,722 [INFO] httpx: HTTP Request: GET https://i.ytimg.com/vi/gB2zKZxESTg/hqdefault.jpg "HTTP/1.1 200 OK"
 2026-12-19 22:23:38,937 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
+2026-12-19 22:34:55,092 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
+2026-12-19 22:35:22,327 [INFO] httpx: HTTP Request: POST https://accounts.spotify.com/api/token "HTTP/1.1 200 OK"
+2026-12-19 22:35:22,585 [INFO] httpx: HTTP Request: GET https://api.spotify.com/v1/search?q=atif+aslam+songs&type=track&limit=3&offset=0 "HTTP/1.1 403 Forbidden"
+2026-12-19 22:35:22,649 [INFO] httpx: HTTP Request: GET https://itunes.apple.com/search?term=atif+aslam+songs&media=music&entity=song&limit=3&offset=0 "HTTP/1.1 200 OK"
+2026-12-19 22:35:22,829 [INFO] httpx: HTTP Request: GET https://musicbrainz.org/ws/2/recording/?query=recording%3Aatif+aslam+songs+OR+artist%3Aatif+aslam+songs&fmt=json&limit=3&offset=0 "HTTP/1.1 200 OK"
+2026-12-19 22:35:22,957 [INFO] httpx: HTTP Request: GET https://api.jamendo.com/v3.0/tracks/?client_id=126b177b&format=jsonpretty&limit=3&offset=0&namesearch=atif+aslam+songs&include=musicinfo&audioformat=mp32 "HTTP/1.1 200 OK"
+2026-12-19 22:35:24,762 [INFO] httpx: HTTP Request: GET https://archive.org/advancedsearch.php?q=mediatype%3A%28audio%29+AND+format%3A%28MP3%29+AND+%28atif+aslam+songs%29&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=creator&fl%5B%5D=album&fl%5B%5D=year&fl%5B%5D=genre&fl%5B%5D=language&rows=3&page=1&output=json "HTTP/1.1 200 OK"
+2026-12-19 22:35:25,122 [INFO] httpx: HTTP Request: GET https://archive.org/metadata/abida-parveen/files "HTTP/1.1 200 OK"
+2026-12-19 22:35:26,093 [INFO] httpx: HTTP Request: GET https://archive.org/metadata/atifaslamsongs/files "HTTP/1.1 200 OK"
+2026-12-19 22:35:26,137 [INFO] httpx: HTTP Request: GET https://archive.org/metadata/best-instrumental-music-songs-jukebox-shreya-ghoshal-arijit-singh-atif-aslam-dj-jp-swami.-com/files "HTTP/1.1 200 OK"
+2026-12-19 22:50:51,221 [INFO] services.downloader: YouTube cookie source detected: firefox browser
+2026-12-19 22:51:06,292 [WARNING] services.downloader: yt-dlp tv+android player attempt failed for https://www.youtube.com/watch?v=3z72WsrZyCk: [0;31mERROR:[0m [youtube] 3z72WsrZyCk: The page needs to be reloaded.
+2026-12-19 22:51:08,735 [WARNING] services.downloader: yt-dlp ios/mweb player attempt failed for https://www.youtube.com/watch?v=3z72WsrZyCk: [0;31mERROR:[0m [youtube] 3z72WsrZyCk: Requested format is not available. Use --list-formats for a list of available formats
+2026-12-19 22:51:10,540 [WARNING] services.downloader: yt-dlp default attempt failed for https://www.youtube.com/watch?v=3z72WsrZyCk: [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
+2026-12-19 22:51:10,541 [INFO] services.downloader: Attempting cloud streaming proxy fallback for video 3z72WsrZyCk
+2026-12-19 22:51:13,050 [INFO] httpx: HTTP Request: GET https://api.piped.private.coffee/streams/3z72WsrZyCk "HTTP/1.1 500 Internal Server Error"
+2026-12-19 22:51:13,809 [INFO] httpx: HTTP Request: GET https://pipedapi.kavin.rocks/streams/3z72WsrZyCk "HTTP/1.1 525 <none>"
+2026-12-19 22:51:14,867 [INFO] httpx: HTTP Request: GET https://pipedapi.tokhmi.xyz/streams/3z72WsrZyCk "HTTP/1.1 200 OK"
+2026-12-19 22:51:16,190 [INFO] httpx: HTTP Request: GET https://inv.nadeko.net/api/v1/videos/3z72WsrZyCk "HTTP/1.1 401 Service Unavailable"
+2026-12-19 22:51:17,085 [INFO] httpx: HTTP Request: GET https://invidious.nerdvpn.de/api/v1/videos/3z72WsrZyCk "HTTP/1.1 403 Forbidden"
+2026-12-19 22:51:17,088 [INFO] services.downloader: Initial stream failed for 'Prathyankara'. Starting auto-retry with alternative search terms...
+2026-12-19 22:51:18,314 [INFO] services.downloader: Auto-retrying with alternative match: பிரத்யங்கரா அஷ்டக ஸ்தோத்ரம்
+2026-12-19 22:51:21,083 [WARNING] services.downloader: yt-dlp tv+android player attempt failed for https://www.youtube.com/watch?v=xMvxFDC-6xw: [0;31mERROR:[0m [youtube] xMvxFDC-6xw: The page needs to be reloaded.
+2026-12-19 22:51:23,438 [WARNING] services.downloader: yt-dlp ios/mweb player attempt failed for https://www.youtube.com/watch?v=xMvxFDC-6xw: [0;31mERROR:[0m [youtube] xMvxFDC-6xw: Requested format is not available. Use --list-formats for a list of available formats
+2026-12-19 22:51:46,318 [INFO] httpx: HTTP Request: GET https://i.ytimg.com/vi_webp/3z72WsrZyCk/maxresdefault.webp "HTTP/1.1 200 OK"
+2026-12-19 22:58:23,906 [WARNING] services.downloader: yt-dlp tv+android player attempt failed for https://www.youtube.com/watch?v=3z72WsrZyCk: [0;31mERROR:[0m [youtube] 3z72WsrZyCk: The page needs to be reloaded.
+2026-12-19 22:58:26,328 [WARNING] services.downloader: yt-dlp ios/mweb player attempt failed for https://www.youtube.com/watch?v=3z72WsrZyCk: [0;31mERROR:[0m [youtube] 3z72WsrZyCk: Requested format is not available. Use --list-formats for a list of available formats
+2026-12-19 22:58:27,758 [WARNING] services.downloader: yt-dlp default attempt failed for https://www.youtube.com/watch?v=3z72WsrZyCk: [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
+2026-12-19 22:58:27,758 [INFO] services.downloader: Attempting cloud streaming proxy fallback for video 3z72WsrZyCk
+2026-12-19 22:58:29,567 [INFO] httpx: HTTP Request: GET https://api.piped.private.coffee/streams/3z72WsrZyCk "HTTP/1.1 500 Internal Server Error"
+2026-12-19 22:58:30,263 [INFO] httpx: HTTP Request: GET https://pipedapi.kavin.rocks/streams/3z72WsrZyCk "HTTP/1.1 525 <none>"
+2026-12-19 22:58:30,943 [INFO] httpx: HTTP Request: GET https://pipedapi.tokhmi.xyz/streams/3z72WsrZyCk "HTTP/1.1 200 OK"
+2026-12-19 22:58:32,227 [INFO] httpx: HTTP Request: GET https://inv.nadeko.net/api/v1/videos/3z72WsrZyCk "HTTP/1.1 401 Service Unavailable"
+2026-12-19 22:58:33,126 [INFO] httpx: HTTP Request: GET https://invidious.nerdvpn.de/api/v1/videos/3z72WsrZyCk "HTTP/1.1 403 Forbidden"
+2026-12-19 22:58:33,128 [INFO] services.downloader: Initial stream failed for 'Prathyankara'. Starting auto-retry with alternative search terms...
+2026-12-19 22:58:34,328 [INFO] services.downloader: Auto-retrying with alternative match: பிரத்யங்கரா அஷ்டக ஸ்தோத்ரம்
+2026-12-19 22:58:37,038 [WARNING] services.downloader: yt-dlp tv+android player attempt failed for https://www.youtube.com/watch?v=xMvxFDC-6xw: [0;31mERROR:[0m [youtube] xMvxFDC-6xw: The page needs to be reloaded.
+2026-12-19 22:58:39,147 [WARNING] services.downloader: yt-dlp ios/mweb player attempt failed for https://www.youtube.com/watch?v=xMvxFDC-6xw: [0;31mERROR:[0m [youtube] xMvxFDC-6xw: Requested format is not available. Use --list-formats for a list of available formats
+2026-12-19 22:59:01,782 [INFO] httpx: HTTP Request: GET https://i.ytimg.com/vi_webp/3z72WsrZyCk/maxresdefault.webp "HTTP/1.1 200 OK"
+2026-12-19 23:00:49,818 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
+2026-12-19 23:00:58,294 [INFO] services.downloader: YouTube cookie source detected: firefox browser
+2026-12-19 23:01:12,755 [WARNING] services.downloader: yt-dlp tv+android player attempt failed for https://www.youtube.com/watch?v=3z72WsrZyCk: [0;31mERROR:[0m [youtube] 3z72WsrZyCk: The page needs to be reloaded.
+2026-12-19 23:01:14,810 [WARNING] services.downloader: yt-dlp ios/mweb player attempt failed for https://www.youtube.com/watch?v=3z72WsrZyCk: [0;31mERROR:[0m [youtube] 3z72WsrZyCk: Requested format is not available. Use --list-formats for a list of available formats
+2026-12-19 23:01:24,936 [INFO] httpx: HTTP Request: GET https://i.ytimg.com/vi_webp/3z72WsrZyCk/maxresdefault.webp "HTTP/1.1 200 OK"
+2026-12-19 23:03:06,095 [WARNING] services.downloader: yt-dlp tv+android player attempt failed for https://www.youtube.com/watch?v=xMvxFDC-6xw: [0;31mERROR:[0m [youtube] xMvxFDC-6xw: The page needs to be reloaded.
+2026-12-19 23:03:08,332 [WARNING] services.downloader: yt-dlp ios/mweb player attempt failed for https://www.youtube.com/watch?v=xMvxFDC-6xw: [0;31mERROR:[0m [youtube] xMvxFDC-6xw: Requested format is not available. Use --list-formats for a list of available formats
+2026-12-19 23:03:31,131 [INFO] httpx: HTTP Request: GET https://i.ytimg.com/vi_webp/xMvxFDC-6xw/maxresdefault.webp "HTTP/1.1 200 OK"

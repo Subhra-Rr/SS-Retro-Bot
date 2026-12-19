@@ -39,10 +39,12 @@ class AudioValidator:
     def __init__(self, max_bytes: int | None = None):
         self.max_bytes = max_bytes or config.max_file_size_bytes
 
-    def validate_file(self, file_path: Path) -> AudioValidationResult:
+    def validate_file(
+        self, file_path: Path, enforce_size_limit: bool = True, max_bytes_override: int | None = None
+    ) -> AudioValidationResult:
         """
         Perform comprehensive validation of a local audio file.
-        Checks existence, non-emptiness, file size limit, and mutagen header inspection.
+        Checks existence, non-emptiness, optional file size limit, and mutagen header inspection.
         """
         if not file_path.exists():
             return AudioValidationResult(is_valid=False, error_message="Audio file does not exist on disk.")
@@ -51,8 +53,9 @@ class AudioValidator:
         if file_size == 0:
             return AudioValidationResult(is_valid=False, error_message="Audio file is empty (0 bytes).")
 
-        if file_size > self.max_bytes:
-            max_mb = self.max_bytes / (1024 * 1024)
+        limit = max_bytes_override if max_bytes_override is not None else self.max_bytes
+        if enforce_size_limit and file_size > limit:
+            max_mb = limit / (1024 * 1024)
             actual_mb = file_size / (1024 * 1024)
             return AudioValidationResult(
                 is_valid=False,

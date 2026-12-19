@@ -374,7 +374,11 @@ async def download_and_save_track(
         print(f"  {CORAL}Notice:{RESET} {MUTED}{dl_err or 'Download did not complete.'}{RESET}")
         return None
 
-    validation = audio_validator.validate_file(file_path)
+    validation = audio_validator.validate_file(
+        file_path,
+        enforce_size_limit=True,
+        max_bytes_override=2 * 1024 * 1024 * 1024,  # 2 GB local CLI limit
+    )
     if not validation.is_valid:
         audio_downloader.cleanup(file_path)
         print(f"  {CORAL}Notice:{RESET} {MUTED}{validation.error_message}{RESET}")
