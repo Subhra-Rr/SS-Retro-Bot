@@ -6,7 +6,7 @@ RUN npm install
 COPY website/ ./
 RUN npm run build
 
-FROM rust:1.85-slim AS backend
+FROM rust:slim AS backend
 WORKDIR /app
 COPY Cargo.toml ./
 COPY crates/ ./crates/
