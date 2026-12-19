@@ -68,8 +68,10 @@ def license_allows_delivery(track: UnifiedTrack) -> tuple[bool, str]:
 class AudioDownloader:
     """Manages secure downloads of authorized audio tracks with speed optimization and progress hooks."""
 
-    # Class-level cookie opts cache — detected once per process startup
+    # Class-level caches — detected once per process startup
     _cookie_opts_cache: dict | None = None
+    _ffmpeg_bin_cache: Optional[str] = None
+    _ffmpeg_checked: bool = False
 
     def __init__(self, download_dir: Path | None = None, max_bytes: int | None = None):
         self.download_dir = download_dir or config.temp_download_dir
@@ -148,6 +150,18 @@ class AudioDownloader:
         AudioDownloader._cookie_opts_cache = {}
         return {}
 
+    @staticmethod
+    def _get_ffmpeg_bin() -> Optional[str]:
+        """Locate and cache the FFmpeg binary path once per process."""
+        if not AudioDownloader._ffmpeg_checked:
+            AudioDownloader._ffmpeg_bin_cache = (
+                shutil.which("ffmpeg")
+                or ("/usr/bin/ffmpeg" if Path("/usr/bin/ffmpeg").exists() else None)
+                or ("/usr/local/bin/ffmpeg" if Path("/usr/local/bin/ffmpeg").exists() else None)
+            )
+            AudioDownloader._ffmpeg_checked = True
+        return AudioDownloader._ffmpeg_bin_cache
+
     def _sync_yt_download(
         self,
         url: str,
@@ -185,11 +199,7 @@ class AudioDownloader:
         target_ext = output_format.lower()
         target_file = self.download_dir / f"yt_{token}.{target_ext}"
 
-        ffmpeg_bin = (
-            shutil.which("ffmpeg")
-            or ("/usr/bin/ffmpeg" if Path("/usr/bin/ffmpeg").exists() else None)
-            or ("/usr/local/bin/ffmpeg" if Path("/usr/local/bin/ffmpeg").exists() else None)
-        )
+        ffmpeg_bin = self._get_ffmpeg_bin()
 
         # Progress hook for yt-dlp (Feature 20: Genuine Download Meter)
         def ydl_progress_hook(d: dict) -> None:

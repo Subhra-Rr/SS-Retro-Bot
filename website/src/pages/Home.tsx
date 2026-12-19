@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -25,6 +26,7 @@ import {
   installMacos,
   installWindows,
 } from "../config";
+import { FALLBACK_RELEASE, fetchLatestRelease } from "../release";
 import { External } from "../App";
 
 const FEATURE_HIGHLIGHTS = [
@@ -61,6 +63,16 @@ const FEATURE_HIGHLIGHTS = [
 ];
 
 export default function Home() {
+  const [release, setRelease] = useState(FALLBACK_RELEASE);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetchLatestRelease(controller.signal).then((r) => {
+      if (!controller.signal.aborted) setRelease(r);
+    });
+    return () => controller.abort();
+  }, []);
+
   return (
     <div style={{ paddingTop: "48px" }}>
       <Meta
@@ -79,19 +91,25 @@ export default function Home() {
             marginBottom: "18px",
           }}
         >
-          <span
-            style={{
-              fontSize: "12px",
-              fontWeight: 700,
-              padding: "5px 12px",
-              borderRadius: "999px",
-              background: "color-mix(in srgb, var(--accent) 16%, transparent)",
-              color: "var(--accent)",
-              border: "1px solid color-mix(in srgb, var(--accent) 35%, transparent)",
-            }}
+          <External
+            href={release.url}
+            className=""
           >
-            {VERSION} • Rust Web + Telegram Bot
-          </span>
+            <span
+              style={{
+                fontSize: "12px",
+                fontWeight: 700,
+                padding: "5px 12px",
+                borderRadius: "999px",
+                background: "color-mix(in srgb, var(--accent) 16%, transparent)",
+                color: "var(--accent)",
+                border: "1px solid color-mix(in srgb, var(--accent) 35%, transparent)",
+                display: "inline-block",
+              }}
+            >
+              {release.version} • Rust Web + Telegram + CLI
+            </span>
+          </External>
           <span className="muted" style={{ fontSize: "13px" }}>
             Open source on{" "}
             <External href={REPO} className="underline">

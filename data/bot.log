@@ -906,3 +906,6 @@ task: <Task pending name='Task-8' coro=<post_init.<locals>._periodic_stale_cache
 2026-12-18 13:46:19,597 [WARNING] services.downloader: yt-dlp tv+android player attempt failed for https://www.youtube.com/watch?v=pL9hqlawyPk: [0;31mERROR:[0m [youtube] pL9hqlawyPk: The page needs to be reloaded.
 2026-12-18 13:46:24,037 [WARNING] services.downloader: yt-dlp ios/mweb player attempt failed for https://www.youtube.com/watch?v=pL9hqlawyPk: [0;31mERROR:[0m [youtube] pL9hqlawyPk: Requested format is not available. Use --list-formats for a list of available formats
 2026-12-18 13:46:35,219 [INFO] httpx: HTTP Request: GET https://i.ytimg.com/vi/pL9hqlawyPk/maxresdefault.jpg "HTTP/1.1 200 OK"
+2026-12-19 22:05:04,407 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
+2026-12-19 22:05:05,209 [INFO] httpx: HTTP Request: GET https://api.github.com/repos/Subhra-Rr/SS-Retro-Bot/releases/latest "HTTP/1.1 200 OK"
+2026-12-19 22:05:06,972 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
