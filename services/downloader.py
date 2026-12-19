@@ -170,10 +170,12 @@ class AudioDownloader:
         quality: str = "320",
         output_format: str = "mp3",
         progress_callback: Optional[Callable[[int, str, str], None]] = None,
+        enforce_limits: bool = True,
+        trim_non_music: bool = False,
     ) -> tuple[Optional[Path], Optional[str]]:
-        """Download and extract audio using yt-dlp and ffmpeg with dynamic bitrate scaling, progress tracking, and speed optimization."""
+        """Download and extract audio using yt-dlp and ffmpeg with optional Telegram caps and SponsorBlock trim."""
         # Check duration limit (Telegram Bot API hard limit is 50MB)
-        if duration and duration > 7200:  # > 2 hours
+        if enforce_limits and duration and duration > 7200:  # > 2 hours
             dur_min = duration // 60
             return (
                 None,
@@ -181,10 +183,10 @@ class AudioDownloader:
                 "Please choose an individual song track for audio delivery.",
             )
 
-        # Dynamic bitrate scaling if user requested mp3
+        # Dynamic bitrate scaling if enforce_limits is active (Telegram 49MB cap)
         chosen_quality = quality
         if output_format == "mp3":
-            if duration and duration > 0:
+            if enforce_limits and duration and duration > 0:
                 calculated_kbps = int(360000 / duration)
                 requested_kbps = int(quality) if quality.isdigit() else 320
                 if calculated_kbps < requested_kbps:
@@ -243,12 +245,19 @@ class AudioDownloader:
                 "preferredquality": chosen_quality,
             }
 
+        postprocessors = [postprocessor]
+        if trim_non_music:
+            postprocessors.extend([
+                {"key": "SponsorBlock", "categories": ["music_offtopic"]},
+                {"key": "ModifyChapters", "remove_sponsor_segments": ["music_offtopic"]},
+            ])
+
         cookie_opts = self._get_cookie_opts()
 
         base_opts = {
             "format": "bestaudio/best[ext=m4a]/best[ext=mp3]/best",
             "outtmpl": outtmpl,
-            "postprocessors": [postprocessor],
+            "postprocessors": postprocessors,
             "quiet": True,
             "no_warnings": True,
             "logger": _SilentYdlLogger(),
@@ -334,7 +343,7 @@ class AudioDownloader:
         # Check if target file exists and is valid
         if target_file.exists() and target_file.stat().st_size > 0:
             file_size = target_file.stat().st_size
-            if file_size > self.max_bytes:
+            if enforce_limits and file_size > self.max_bytes:
                 target_file.unlink(missing_ok=True)
                 return (
                     None,
@@ -457,6 +466,8 @@ class AudioDownloader:
         quality: str = "320",
         output_format: str = "mp3",
         progress_callback: Optional[Callable[[int, str, str], None]] = None,
+        enforce_limits: bool = True,
+        trim_non_music: bool = False,
     ) -> tuple[Optional[Path], Optional[str]]:
         """
         Download complete audio track to temporary disk storage.
@@ -485,6 +496,8 @@ class AudioDownloader:
                     quality,
                     output_format,
                     progress_callback,
+                    enforce_limits,
+                    trim_non_music,
                 )
 
                 # Feature 17: Auto-retry on Failed Download with alternative search terms
@@ -512,6 +525,8 @@ class AudioDownloader:
                                         quality,
                                         output_format,
                                         progress_callback,
+                                        enforce_limits,
+                                        trim_non_music,
                                     )
                                     if target_file and target_file.exists() and target_file.stat().st_size > 0:
                                         break
@@ -543,7 +558,7 @@ class AudioDownloader:
 
                     content_length = response.headers.get("Content-Length")
                     total_bytes = int(content_length) if content_length and content_length.isdigit() else 0
-                    if total_bytes > self.max_bytes:
+                    if enforce_limits and total_bytes > self.max_bytes:
                         max_mb = self.max_bytes / (1024 * 1024)
                         return (
                             None,
@@ -553,7 +568,7 @@ class AudioDownloader:
                     with open(file_path, "wb") as f:
                         async for chunk in response.aiter_bytes(chunk_size=65536):
                             total_downloaded += len(chunk)
-                            if total_downloaded > self.max_bytes:
+                            if enforce_limits and total_downloaded > self.max_bytes:
                                 f.close()
                                 self.cleanup(file_path)
                                 return (

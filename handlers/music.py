@@ -401,21 +401,49 @@ async def audio_message_handler(update: Update, context: ContextTypes.DEFAULT_TY
             )
             return
 
-    # 2. Voice note / Humming audio snippet (Feature 5)
+    # 2. Voice note / Audio snippet fingerprinting (Shazamio)
     if update.message.voice:
+        import uuid
+        from utils.fingerprint import recognize_audio_file
+
+        status_msg = await update.message.reply_text(
+            "🎙️ <i>Listening &amp; fingerprinting audio snippet...</i>",
+            parse_mode=ParseMode.HTML,
+        )
+        config.temp_download_dir.mkdir(parents=True, exist_ok=True)
+        tmp_voice = config.temp_download_dir / f"voice_{uuid.uuid4().hex[:10]}.ogg"
+        recognized_query = None
+        try:
+            tg_file = await context.bot.get_file(update.message.voice.file_id)
+            await tg_file.download_to_drive(custom_path=str(tmp_voice))
+            recognized_query = await recognize_audio_file(tmp_voice)
+        except Exception as fp_err:
+            logger.debug("Voice fingerprinting error: %s", fp_err)
+        finally:
+            tmp_voice.unlink(missing_ok=True)
+
+        if recognized_query:
+            await safe_edit_message(
+                status_msg,
+                f"🎧 <b>Song Identified:</b> <i>{escape_html(recognized_query)}</i>\n"
+                f"🔍 <i>Fetching high-fidelity track...</i>",
+                parse_mode=ParseMode.HTML,
+            )
+            await execute_search(update, context, recognized_query)
+            return
+
         voice_guide = (
-            "🎙️ <b>Voice Note / Humming Snippet Received!</b>\n\n"
-            "🔍 <b>Song Recognition:</b>\n"
-            "Type the lyrics, melody words, or artist you were humming into the chat.\n"
-            "• <i>Example:</i> <code>Tum Hi Ho</code> or <code>Kishore Kumar</code>\n\n"
-            "🎧 <i>We will match and deliver the full high-definition track instantly!</i>"
+            "🎙️ <b>Could not auto-identify this voice snippet.</b>\n\n"
+            "💡 <b>Tip:</b> Type any lyrics or artist name into the chat "
+            "(e.g. <code>Tum Hi Ho</code>) to find and download the track!"
         )
         keyboard = [
             [InlineKeyboardButton("🔍 Search Music", switch_inline_query_current_chat="")],
             [InlineKeyboardButton("🔥 Top Hits", callback_data="cmd:top")],
             [InlineKeyboardButton("🔙 Main Menu", callback_data="cmd:start")],
         ]
-        await update.message.reply_text(
+        await safe_edit_message(
+            status_msg,
             voice_guide,
             reply_markup=InlineKeyboardMarkup(keyboard),
             parse_mode=ParseMode.HTML,

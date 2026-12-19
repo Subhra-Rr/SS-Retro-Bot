@@ -322,6 +322,7 @@ async def download_and_save_track(
     output_dir: Path = DEFAULT_OUTPUT_DIR,
     skip_existing: bool = True,
     quiet_progress: bool = False,
+    trim_intros: bool = False,
 ) -> Optional[Path]:
     """Download, validate, optionally apply FX, tag, and save track with cache skip."""
     global SESSION_BYTES_SAVED, SESSION_TRACKS_SAVED
@@ -363,6 +364,8 @@ async def download_and_save_track(
         quality=quality,
         output_format=output_format,
         progress_callback=on_progress if not quiet_progress else None,
+        enforce_limits=False,
+        trim_non_music=trim_intros,
     )
     if not quiet_progress:
         print()
@@ -426,13 +429,17 @@ def print_doctor() -> None:
     """Print local CLI diagnostics and dependency availability."""
     ffmpeg_path = shutil.which("ffmpeg")
     ffprobe_path = shutil.which("ffprobe")
+    ffplay_path = shutil.which("ffplay")
+    deno_path = shutil.which("deno")
     ytdlp_path = shutil.which("yt-dlp")
     print(f"\n{BORDER}╭─── System Diagnostics ──────────────────────────────────────────╮{RESET}")
-    print(f"  {MUTED}Version:{RESET}     {WHITE}{CLI_VERSION}{RESET}")
+    print(f"  {MUTED}Version:{RESET}     {WHITE}{CLI_VERSION} (Unlimited local CLI mode){RESET}")
     print(f"  {MUTED}Database:{RESET}    {WHITE}{config.database_path}{RESET}")
     print(f"  {MUTED}Output Dir:{RESET}  {WHITE}{DEFAULT_OUTPUT_DIR}{RESET}")
     print(f"  {MUTED}FFmpeg:{RESET}      {MINT if ffmpeg_path else CORAL}{ffmpeg_path or 'MISSING (run: ss-retro --setup)'}{RESET}")
     print(f"  {MUTED}FFprobe:{RESET}     {WHITE}{ffprobe_path or 'Not on PATH (optional)'}{RESET}")
+    print(f"  {MUTED}FFplay:{RESET}      {MINT if ffplay_path else MUTED}{ffplay_path or 'Not on PATH (needed for ss-retro play)'}{RESET}")
+    print(f"  {MUTED}Deno:{RESET}        {MINT if deno_path else PEACH}{deno_path or 'Missing (optional; run: ss-retro --setup)'}{RESET}")
     print(f"  {MUTED}yt-dlp:{RESET}      {WHITE}{ytdlp_path or 'Using Python yt-dlp package'}{RESET}")
     print(f"  {MUTED}Providers:{RESET}   {MINT}{len(registry.get_configured())} active{RESET}")
     print(f"{BORDER}╰─────────────────────────────────────────────────────────────────╯{RESET}\n")
@@ -464,30 +471,123 @@ async def check_for_updates() -> None:
 
 
 def run_dependency_setup(auto_confirm: bool = False) -> None:
-    """Assist with installing missing FFmpeg using the native OS package manager."""
-    if shutil.which("ffmpeg"):
-        print(f"  {MINT}✓ FFmpeg is already installed and ready.{RESET}")
+    """Assist with installing missing FFmpeg and Deno using the native OS package manager."""
+    missing = []
+    if not shutil.which("ffmpeg"):
+        missing.append("ffmpeg")
+    if not shutil.which("deno"):
+        missing.append("deno")
+
+    if not missing:
+        print(f"  {MINT}✓ FFmpeg and Deno are already installed and ready.{RESET}")
         return
 
+    cmds: List[tuple[str, List[str], str]] = []
     if sys.platform == "win32":
-        cmd = ["winget", "install", "--id", "Gyan.FFmpeg", "-e", "--accept-source-agreements"]
-        hint = "winget install Gyan.FFmpeg"
+        if "ffmpeg" in missing:
+            cmds.append(("FFmpeg", ["winget", "install", "--id", "Gyan.FFmpeg", "-e", "--accept-source-agreements"], "winget install Gyan.FFmpeg"))
+        if "deno" in missing:
+            cmds.append(("Deno", ["winget", "install", "--id", "DenoLand.Deno", "-e", "--accept-source-agreements"], "winget install DenoLand.Deno"))
     elif sys.platform == "darwin":
-        cmd = ["brew", "install", "ffmpeg"]
-        hint = "brew install ffmpeg"
+        if "ffmpeg" in missing:
+            cmds.append(("FFmpeg", ["brew", "install", "ffmpeg"], "brew install ffmpeg"))
+        if "deno" in missing:
+            cmds.append(("Deno", ["brew", "install", "deno"], "brew install deno"))
     else:
-        cmd = ["sudo", "apt-get", "install", "-y", "ffmpeg"]
-        hint = "sudo apt-get install -y ffmpeg (or pacman/dnf)"
+        if "ffmpeg" in missing:
+            cmds.append(("FFmpeg", ["sudo", "apt-get", "install", "-y", "ffmpeg"], "sudo apt-get install -y ffmpeg"))
+        if "deno" in missing:
+            cmds.append(("Deno", ["bash", "-c", "curl -fsSL https://deno.land/install.sh | sh"], "curl -fsSL https://deno.land/install.sh | sh"))
 
-    print(f"  {PEACH}FFmpeg is missing.{RESET} Recommended command: {WHITE}{hint}{RESET}")
-    if not auto_confirm:
-        ans = input(f"  {MUTED}Install FFmpeg now? [y/N]:{RESET} ").strip().lower()
-        if ans not in ("y", "yes"):
+    for label, cmd, hint in cmds:
+        print(f"  {PEACH}{label} is missing.{RESET} Command: {WHITE}{hint}{RESET}")
+        if not auto_confirm:
+            ans = input(f"  {MUTED}Install {label} now? [y/N]:{RESET} ").strip().lower()
+            if ans not in ("y", "yes"):
+                continue
+        try:
+            subprocess.run(cmd, check=False)
+        except Exception as e:
+            print(f"  {CORAL}Could not run {label} installer: {e}{RESET}")
+
+
+def play_local_track(query: str = "", output_dir: Path = DEFAULT_OUTPUT_DIR) -> None:
+    """Play a downloaded audio file in the terminal using ffplay."""
+    ffplay_bin = shutil.which("ffplay")
+    if not ffplay_bin:
+        print(f"  {CORAL}ffplay is required for terminal playback.{RESET} {MUTED}Run: ss-retro --setup{RESET}")
+        return
+    if not output_dir.exists():
+        print(f"  {MUTED}No downloaded tracks found in {output_dir}.{RESET}")
+        return
+
+    files = sorted(
+        [f for f in output_dir.iterdir() if f.is_file() and f.suffix.lower() in (".mp3", ".flac", ".wav", ".m4a")],
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
+    if not files:
+        print(f"  {MUTED}No audio files found in {output_dir}.{RESET}")
+        return
+
+    target: Optional[Path] = None
+    q = query.strip().lower()
+    if q:
+        for f in files:
+            if q in f.name.lower():
+                target = f
+                break
+        if not target:
+            print(f"  {CORAL}No local track matching '{query}' in {output_dir}.{RESET}")
             return
+    else:
+        print(f"\n  {WHITE}{BOLD}Downloaded Tracks ({len(files)}):{RESET}")
+        for idx, f in enumerate(files[:15], start=1):
+            print(f"  {MINT}{idx:2d}.{RESET} {WHITE}{f.name}{RESET} {MUTED}({format_file_size(f.stat().st_size)}){RESET}")
+        pick = input(f"  {MUTED}Track number to play (Enter=1):{RESET} ").strip()
+        num = int(pick) if pick.isdigit() else 1
+        if 1 <= num <= min(15, len(files)):
+            target = files[num - 1]
+        else:
+            return
+
+    print(f"  {MINT}▶ Playing:{RESET} {WHITE}{target.name}{RESET} {MUTED}(Press Ctrl+C to stop){RESET}")
     try:
-        subprocess.run(cmd, check=False)
-    except Exception as e:
-        print(f"  {CORAL}Could not run installer automatically: {e}{RESET}")
+        subprocess.run([ffplay_bin, "-nodisp", "-autoexit", "-loglevel", "quiet", str(target)], check=False)
+    except KeyboardInterrupt:
+        print(f"\n  {MUTED}Playback stopped.{RESET}")
+
+
+async def identify_audio_snippet(
+    file_arg: str,
+    quality: Optional[str] = None,
+    output_format: Optional[str] = None,
+    output_dir: Path = DEFAULT_OUTPUT_DIR,
+) -> None:
+    """Identify a song from an audio/voice snippet using Shazamio."""
+    from utils.fingerprint import recognize_audio_file
+
+    snippet_path = Path(file_arg.strip().strip('"').strip("'"))
+    if not snippet_path.exists():
+        print(f"  {CORAL}File not found:{RESET} {WHITE}{snippet_path}{RESET}")
+        return
+
+    matched = await _run_with_animation(
+        f"Fingerprinting '{snippet_path.name}'...",
+        recognize_audio_file(snippet_path),
+        mode="wave",
+    )
+    if not matched:
+        print(f"  {CORAL}Could not identify a song from '{snippet_path.name}'.{RESET}")
+        return
+
+    print(f"  {MINT}✓ Identified:{RESET} {WHITE}{matched}{RESET}")
+    await run_search_and_prompt(
+        matched,
+        quality=quality,
+        output_format=output_format,
+        output_dir=output_dir,
+    )
 
 
 def print_help() -> None:
@@ -496,6 +596,8 @@ def print_help() -> None:
         f"  {MINT}<song / YouTube / Playlist>{RESET} {MUTED}Search tracks, convert YouTube URL, or inspect playlist{RESET}\n"
         f"  {MINT}charts{RESET}                      {MUTED}Browse trending Bollywood, Odia, Punjabi & Global charts{RESET}\n"
         f"  {MINT}artist <name>{RESET}               {MUTED}Browse artist discography{RESET}\n"
+        f"  {MINT}play [song]{RESET}                 {MUTED}Play a downloaded track right inside terminal{RESET}\n"
+        f"  {MINT}identify <file>{RESET}             {MUTED}Identify a song from an audio/voice clip{RESET}\n"
         f"  {MINT}playlist{RESET}                    {MUTED}Create, view, or delete personal playlists{RESET}\n"
         f"  {MINT}settings{RESET}                    {MUTED}Set default bitrate/format (320k, 192k, 128k, FLAC, WAV){RESET}\n"
         f"  {MINT}stats{RESET}                       {MUTED}Show download stats & session bandwidth saved{RESET}\n"
@@ -593,6 +695,7 @@ async def _batch_download_tracks(
     fx_preset: Optional[str],
     output_dir: Path,
     skip_existing: bool,
+    trim_intros: bool = False,
 ) -> None:
     """Download multiple selected tracks concurrently (3x parallel semaphore)."""
     if len(tracks) == 1:
@@ -604,6 +707,7 @@ async def _batch_download_tracks(
             output_dir=output_dir,
             skip_existing=skip_existing,
             quiet_progress=False,
+            trim_intros=trim_intros,
         )
         return
 
@@ -620,6 +724,7 @@ async def _batch_download_tracks(
                 output_dir=output_dir,
                 skip_existing=skip_existing,
                 quiet_progress=True,
+                trim_intros=trim_intros,
             )
 
     await asyncio.gather(*[_worker(t) for t in tracks])
@@ -634,6 +739,7 @@ async def run_search_and_prompt(
     auto_first: bool = False,
     output_dir: Path = DEFAULT_OUTPUT_DIR,
     skip_existing: bool = True,
+    trim_intros: bool = False,
 ) -> Optional[UnifiedTrack]:
     cleaned = sanitize_query(query)
     if not cleaned:
@@ -808,6 +914,12 @@ async def interactive_loop(output_dir: Path, skip_existing: bool) -> None:
         if low == "setup":
             run_dependency_setup(auto_confirm=False)
             continue
+        if low == "play" or low.startswith("play "):
+            play_local_track(raw[4:].strip(), output_dir=output_dir)
+            continue
+        if low.startswith("identify "):
+            await identify_audio_snippet(raw[9:].strip(), output_dir=output_dir)
+            continue
         if low == "settings":
             await handle_settings_interactive()
             continue
@@ -857,10 +969,13 @@ async def main_async() -> None:
     parser.add_argument("--artist", help="Browse and download from an artist discography")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUTPUT_DIR, help="Output directory for downloaded tracks")
     parser.add_argument("--overwrite", action="store_true", help="Re-download even if track already exists locally")
+    parser.add_argument("--trim-intros", action="store_true", help="Skip non-music YouTube intros/outros via SponsorBlock")
+    parser.add_argument("--play", nargs="?", const="", help="Play a downloaded track in the terminal")
+    parser.add_argument("--identify", help="Identify a song from an audio/voice snippet file")
     parser.add_argument("--yes", action="store_true", help="Automatically download the top search result or full playlist")
     parser.add_argument("--doctor", action="store_true", help="Run system and dependency diagnostics")
     parser.add_argument("--update", action="store_true", help="Check GitHub Releases for a newer CLI version")
-    parser.add_argument("--setup", action="store_true", help="Check and install missing FFmpeg dependency")
+    parser.add_argument("--setup", action="store_true", help="Check and install missing FFmpeg & Deno dependencies")
     parser.add_argument("--demo", action="store_true", help="Run the animated studio showcase")
     args = parser.parse_args()
 
@@ -879,6 +994,19 @@ async def main_async() -> None:
         run_dependency_setup(auto_confirm=args.yes)
         return
 
+    if args.play is not None:
+        play_local_track(args.play, output_dir=args.out)
+        return
+
+    if args.identify:
+        await identify_audio_snippet(
+            args.identify,
+            quality=args.quality,
+            output_format=args.fmt,
+            output_dir=args.out,
+        )
+        return
+
     if args.demo:
         await play_animation_showcase()
         return
@@ -894,6 +1022,7 @@ async def main_async() -> None:
             auto_first=args.yes,
             output_dir=args.out,
             skip_existing=skip_existing,
+            trim_intros=args.trim_intros,
         )
         return
 
@@ -907,6 +1036,7 @@ async def main_async() -> None:
             auto_first=args.yes,
             output_dir=args.out,
             skip_existing=skip_existing,
+            trim_intros=args.trim_intros,
         )
         return
 
