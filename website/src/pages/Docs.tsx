@@ -42,15 +42,7 @@ export default function Docs() {
         description={activeGuide.summary}
       />
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "minmax(240px, 280px) 1fr",
-          gap: "32px",
-          alignItems: "start",
-        }}
-        className="docs-grid"
-      >
+      <div className="docs-grid">
         {/* Sidebar */}
         <aside className="panel" style={{ padding: "18px" }}>
           <div
@@ -127,7 +119,7 @@ export default function Docs() {
         </aside>
 
         {/* Main Content */}
-        <article className="panel" style={{ padding: "32px" }}>
+        <article className="panel docs-article">
           <span className="eyebrow">{activeGuide.badge} Guide</span>
           <h1 style={{ fontSize: "clamp(28px, 4vw, 40px)", marginBottom: "12px" }}>
             {activeGuide.title}

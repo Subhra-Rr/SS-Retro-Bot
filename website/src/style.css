@@ -64,10 +64,12 @@
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
+  overflow-x: clip;
 }
 
 a {
@@ -93,6 +95,7 @@ h3 {
   font-family: Bricolage, ui-sans-serif, system-ui;
   letter-spacing: -0.02em;
   margin: 0;
+  overflow-wrap: break-word;
 }
 
 h1 {
@@ -101,13 +104,13 @@ h1 {
 }
 
 h2 {
-  font-size: clamp(28px, 4vw, 42px);
+  font-size: clamp(24px, 4vw, 42px);
   line-height: 1.12;
   font-weight: 650;
 }
 
 h3 {
-  font-size: 21px;
+  font-size: 20px;
   line-height: 1.25;
   font-weight: 600;
 }
@@ -119,6 +122,7 @@ p {
 
 .container {
   max-width: 1240px;
+  width: 100%;
   margin: 0 auto;
   padding: 0 28px;
 }
@@ -148,11 +152,11 @@ p {
 }
 
 .header-inner {
-  height: 68px;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 12px;
 }
 
 .brand {
@@ -161,18 +165,20 @@ p {
   gap: 10px;
   font-family: Bricolage, sans-serif;
   font-weight: 700;
-  font-size: 20px;
+  font-size: clamp(16px, 4vw, 20px);
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
   background: #161619;
   color: #b5eadc;
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   border: 1px solid rgba(181, 234, 220, 0.25);
 }
 
@@ -201,13 +207,14 @@ p {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .icon-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
   border: 1px solid var(--line);
   background: var(--surface);
   display: grid;
@@ -224,8 +231,9 @@ p {
 .btn-primary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 12px 20px;
+  padding: 12px 18px;
   border-radius: 12px;
   background: var(--accent);
   color: #111514;
@@ -242,8 +250,9 @@ p {
 .btn-secondary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 12px 20px;
+  padding: 12px 18px;
   border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--surface);
@@ -260,7 +269,9 @@ p {
 
 /* Terminal Simulation (always dark editorial surface) */
 .terminal-frame {
-  border-radius: 18px;
+  width: 100%;
+  min-width: 0;
+  border-radius: 16px;
   background: #141417;
   color: #efedf1;
   border: 1px solid rgba(181, 234, 220, 0.35);
@@ -271,9 +282,11 @@ p {
 
 .terminal-topbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
+  gap: 10px;
+  padding: 12px 14px;
   background: #1b1b20;
   border-bottom: 1px solid #2b2b33;
   font-size: 12px;
@@ -282,6 +295,7 @@ p {
 .terminal-dots {
   display: flex;
   gap: 7px;
+  flex-shrink: 0;
 }
 
 .terminal-dots span {
@@ -292,16 +306,18 @@ p {
 
 .terminal-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
 .terminal-tab {
-  padding: 4px 10px;
+  padding: 4px 9px;
   border-radius: 7px;
   font-size: 11px;
   color: #a6a4b3;
   background: transparent;
   border: 1px solid transparent;
+  white-space: nowrap;
 }
 
 .terminal-tab.active {
@@ -311,13 +327,15 @@ p {
 }
 
 .terminal-body {
-  padding: 18px 20px;
-  min-height: 290px;
-  font-size: 13px;
+  padding: 16px;
+  min-height: 250px;
+  font-size: 12.5px;
   line-height: 1.65;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  overflow-x: auto;
+  overflow-wrap: anywhere;
 }
 
 .t-mint { color: #b5eadc; }
@@ -325,35 +343,52 @@ p {
 .t-peach { color: #ffd2b8; }
 .t-muted { color: #8c8a99; }
 
-/* Code block */
-.code-block {
-  position: relative;
+/* Code block with non-overlapping header bar */
+.code-block-wrap {
+  width: 100%;
+  min-width: 0;
   border-radius: 14px;
   background: #151518;
   color: #efedf1;
   border: 1px solid #2d2d35;
-  padding: 16px 52px 16px 18px;
+  overflow: hidden;
+}
+
+.code-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #1c1c22;
+  border-bottom: 1px solid #2a2a33;
+  font-size: 12px;
+  color: #a6a4b3;
+}
+
+.code-block-pre {
+  margin: 0;
+  padding: 14px 16px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.65;
   overflow-x: auto;
-  white-space: pre-wrap;
-  word-break: break-word;
+  white-space: pre;
+  -webkit-overflow-scrolling: touch;
 }
 
 .copy-btn {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  padding: 6px 10px;
+  padding: 5px 10px;
   border-radius: 8px;
-  background: #23232a;
+  background: #25252e;
   color: #efedf1;
   border: 1px solid #383844;
-  font-size: 12px;
+  font-size: 11.5px;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  flex-shrink: 0;
 }
 
 .copy-btn:hover {
@@ -362,20 +397,48 @@ p {
 
 /* Cards & Surfaces */
 .panel {
-  border-radius: 18px;
+  width: 100%;
+  min-width: 0;
+  border-radius: 16px;
   background: var(--surface);
   border: 1px solid var(--line);
-  padding: 24px;
+  padding: 22px;
 }
 
 .sage-workspace {
-  border-radius: 22px;
+  width: 100%;
+  min-width: 0;
+  border-radius: 20px;
   background: color-mix(in srgb, var(--accent) 10%, var(--surface));
   border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
-  padding: 28px;
+  padding: 24px;
 }
 
-/* Responsive mobile menu */
+.responsive-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 22px;
+  align-items: center;
+}
+
+.responsive-grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+}
+
+.docs-grid {
+  display: grid;
+  grid-template-columns: minmax(230px, 270px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.docs-article {
+  padding: 30px;
+}
+
+/* Responsive mobile menu & compact mobile spacing */
 .mobile-toggle {
   display: none;
 }
@@ -388,14 +451,35 @@ p {
     display: grid;
   }
   .docs-grid {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 14px;
+  }
+  .panel {
+    padding: 16px;
+  }
+  .sage-workspace {
+    padding: 14px;
+    border-radius: 16px;
+  }
+  .docs-article {
+    padding: 18px;
+  }
+  .terminal-body {
+    padding: 14px;
+    font-size: 12px;
+    min-height: 220px;
   }
 }
 
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--line);
-  padding: 56px 0 40px;
-  margin-top: 84px;
+  padding: 48px 0 36px;
+  margin-top: 72px;
   background: var(--surface);
 }

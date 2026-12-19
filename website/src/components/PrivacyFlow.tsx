@@ -25,14 +25,7 @@ export function PrivacyFlow() {
   }, []);
 
   return (
-    <div
-      ref={containerRef}
-      style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-        gap: "20px",
-      }}
-    >
+    <div ref={containerRef} className="responsive-grid-2">
       <div
         className="arch-lane panel"
         style={{

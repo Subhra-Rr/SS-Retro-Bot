@@ -60,13 +60,7 @@ export function EngineDemo() {
 
   return (
     <div ref={rootRef} className="panel">
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-          gap: "16px",
-        }}
-      >
+      <div className="responsive-grid-cards">
         {STAGES.map((stage, idx) => {
           const Icon = stage.icon;
           const active = idx === activeStage;

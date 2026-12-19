@@ -110,13 +110,13 @@ export function Terminal() {
   return (
     <div ref={containerRef} className="terminal-frame" aria-label="SS Retro Bot workflow simulation">
       <div className="terminal-topbar">
-        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           <div className="terminal-dots" aria-hidden="true">
             <span style={{ background: "#ff5f56" }} />
             <span style={{ background: "#ffbd2e" }} />
             <span style={{ background: "#27c93f" }} />
           </div>
-          <span className="t-muted">ss-retro-bot — live simulation</span>
+          <span className="t-muted">ss-retro</span>
         </div>
         <div className="terminal-tabs" role="tablist" aria-label="Workflow examples">
           {SCENARIOS.map((s, idx) => (

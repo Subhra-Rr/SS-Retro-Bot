@@ -179,16 +179,9 @@ export default function Home() {
       </section>
 
       {/* Panoramic Workspace: Terminal + Bot Identity Card */}
-      <section className="container" style={{ marginBottom: "72px" }}>
+      <section className="container" style={{ marginBottom: "64px" }}>
         <div className="sage-workspace">
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
-              gap: "24px",
-              alignItems: "center",
-            }}
-          >
+          <div className="responsive-grid-2">
             <Terminal />
 
             <div className="panel" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
@@ -284,13 +277,7 @@ export default function Home() {
       <section className="container" style={{ marginBottom: "40px" }}>
         <span className="eyebrow">Capabilities</span>
         <h2 style={{ marginBottom: "28px" }}>Everything shipped in {VERSION}</h2>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
-            gap: "18px",
-          }}
-        >
+        <div className="responsive-grid-cards">
           {FEATURE_HIGHLIGHTS.map((item) => {
             const Icon = item.icon;
             return (

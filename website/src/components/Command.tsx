@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Terminal } from "lucide-react";
 
 export function Command({
   code,
@@ -21,27 +21,35 @@ export function Command({
   }
 
   return (
-    <div>
-      {label && (
-        <div
-          className="muted"
-          style={{ fontSize: "12px", fontWeight: 600, marginBottom: "6px" }}
+    <div className="code-block-wrap">
+      <div className="code-block-head">
+        <span
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "6px",
+            minWidth: 0,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+          }}
         >
-          {label}
-        </div>
-      )}
-      <div className="code-block">
-        <code>{code}</code>
+          <Terminal size={13} />
+          <span>{label || "Command"}</span>
+        </span>
         <button
           type="button"
           className="copy-btn"
           onClick={handleCopy}
           aria-label={copied ? "Copied command" : "Copy command"}
         >
-          {copied ? <Check size={14} /> : <Copy size={14} />}
+          {copied ? <Check size={13} /> : <Copy size={13} />}
           <span>{copied ? "Copied" : "Copy"}</span>
         </button>
       </div>
+      <pre className="code-block-pre">
+        <code>{code}</code>
+      </pre>
     </div>
   );
 }

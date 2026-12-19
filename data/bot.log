@@ -876,3 +876,33 @@ task: <Task pending name='Task-8' coro=<post_init.<locals>._periodic_stale_cache
 2026-12-18 12:32:56 [ERROR] asyncio: Task was destroyed but it is pending!
 task: <Task pending name='Task-8' coro=<post_init.<locals>._periodic_stale_cache_cleaner() done, defined at D:\SS Retro Bot\bot.py:134> wait_for=<Future pending cb=[Task.task_wakeup()]>>
 2026-12-18 12:38:18,712 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
+2026-12-18 12:48:29,985 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
+2026-12-18 12:49:26,050 [INFO] httpx: HTTP Request: POST https://accounts.spotify.com/api/token "HTTP/1.1 200 OK"
+2026-12-18 12:49:26,473 [INFO] httpx: HTTP Request: GET https://api.spotify.com/v1/search?q=shiv+tandav+stotram&type=track&limit=3&offset=0 "HTTP/1.1 403 Forbidden"
+2026-12-18 12:49:26,475 [INFO] httpx: HTTP Request: GET https://itunes.apple.com/search?term=shiv+tandav+stotram&media=music&entity=song&limit=3&offset=0 "HTTP/1.1 200 OK"
+2026-12-18 12:49:26,514 [INFO] httpx: HTTP Request: GET https://musicbrainz.org/ws/2/recording/?query=recording%3Ashiv+tandav+stotram+OR+artist%3Ashiv+tandav+stotram&fmt=json&limit=3&offset=0 "HTTP/1.1 200 OK"
+2026-12-18 12:49:26,688 [INFO] httpx: HTTP Request: GET https://api.jamendo.com/v3.0/tracks/?client_id=126b177b&format=jsonpretty&limit=3&offset=0&namesearch=shiv+tandav+stotram&include=musicinfo&audioformat=mp32 "HTTP/1.1 200 OK"
+2026-12-18 12:49:26,879 [INFO] httpx: HTTP Request: GET https://archive.org/advancedsearch.php?q=mediatype%3A%28audio%29+AND+format%3A%28MP3%29+AND+%28shiv+tandav+stotram%29&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=creator&fl%5B%5D=album&fl%5B%5D=year&fl%5B%5D=genre&fl%5B%5D=language&rows=3&page=1&output=json "HTTP/1.1 200 OK"
+2026-12-18 12:49:27,518 [INFO] httpx: HTTP Request: GET https://archive.org/metadata/l2tbqo65nfjjxkmils4uckx8jmhrb6lhakvgydsy/files "HTTP/1.1 200 OK"
+2026-12-18 12:49:27,807 [INFO] httpx: HTTP Request: GET https://archive.org/metadata/ShivTandavStotram/files "HTTP/1.1 200 OK"
+2026-12-18 12:49:28,410 [INFO] httpx: HTTP Request: GET https://archive.org/metadata/shiv-sutra-shiv-tandav-stotram-shiv/files "HTTP/1.1 200 OK"
+2026-12-18 12:50:57,309 [INFO] services.downloader: YouTube cookie source detected: firefox browser
+2026-12-18 12:51:00,749 [WARNING] services.downloader: yt-dlp tv+android player attempt failed for https://www.youtube.com/watch?v=4qyXO5UhNDQ: [0;31mERROR:[0m [youtube] 4qyXO5UhNDQ: The page needs to be reloaded.
+2026-12-18 12:51:03,400 [WARNING] services.downloader: yt-dlp ios/mweb player attempt failed for https://www.youtube.com/watch?v=4qyXO5UhNDQ: [0;31mERROR:[0m [youtube] 4qyXO5UhNDQ: Requested format is not available. Use --list-formats for a list of available formats
+2026-12-18 12:51:05,497 [WARNING] services.downloader: yt-dlp default attempt failed for https://www.youtube.com/watch?v=4qyXO5UhNDQ: [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
+2026-12-18 12:51:05,499 [INFO] services.downloader: Attempting cloud streaming proxy fallback for video 4qyXO5UhNDQ
+2026-12-18 12:51:06,389 [INFO] httpx: HTTP Request: GET https://api.piped.private.coffee/streams/4qyXO5UhNDQ "HTTP/1.1 500 Internal Server Error"
+2026-12-18 12:51:07,007 [INFO] httpx: HTTP Request: GET https://pipedapi.kavin.rocks/streams/4qyXO5UhNDQ "HTTP/1.1 525 <none>"
+2026-12-18 12:51:07,761 [INFO] httpx: HTTP Request: GET https://pipedapi.tokhmi.xyz/streams/4qyXO5UhNDQ "HTTP/1.1 200 OK"
+2026-12-18 12:51:09,116 [INFO] httpx: HTTP Request: GET https://inv.nadeko.net/api/v1/videos/4qyXO5UhNDQ "HTTP/1.1 401 Service Unavailable"
+2026-12-18 12:51:10,297 [INFO] httpx: HTTP Request: GET https://invidious.nerdvpn.de/api/v1/videos/4qyXO5UhNDQ "HTTP/1.1 403 Forbidden"
+2026-12-18 12:51:10,299 [INFO] services.downloader: Initial stream failed for 'Shiv Tandav Stotram'. Starting auto-retry with alternative search terms...
+2026-12-18 12:51:12,181 [INFO] services.downloader: Auto-retrying with alternative match: Shiv Tandav Stotram
+2026-12-18 12:51:16,231 [WARNING] services.downloader: yt-dlp tv+android player attempt failed for https://www.youtube.com/watch?v=gUjqYPlAQWM: [0;31mERROR:[0m [youtube] gUjqYPlAQWM: The page needs to be reloaded.
+2026-12-18 12:51:18,856 [WARNING] services.downloader: yt-dlp ios/mweb player attempt failed for https://www.youtube.com/watch?v=gUjqYPlAQWM: [0;31mERROR:[0m [youtube] gUjqYPlAQWM: Requested format is not available. Use --list-formats for a list of available formats
+2026-12-18 12:51:30,471 [INFO] httpx: HTTP Request: GET https://i.ytimg.com/vi/4qyXO5UhNDQ/hqdefault.jpg "HTTP/1.1 200 OK"
+2026-12-18 13:17:57,189 [INFO] database: Database schema initialized at D:\SS Retro Bot\data\bot.db
+2026-12-18 13:46:04,769 [INFO] services.downloader: YouTube cookie source detected: firefox browser
+2026-12-18 13:46:19,597 [WARNING] services.downloader: yt-dlp tv+android player attempt failed for https://www.youtube.com/watch?v=pL9hqlawyPk: [0;31mERROR:[0m [youtube] pL9hqlawyPk: The page needs to be reloaded.
+2026-12-18 13:46:24,037 [WARNING] services.downloader: yt-dlp ios/mweb player attempt failed for https://www.youtube.com/watch?v=pL9hqlawyPk: [0;31mERROR:[0m [youtube] pL9hqlawyPk: Requested format is not available. Use --list-formats for a list of available formats
+2026-12-18 13:46:35,219 [INFO] httpx: HTTP Request: GET https://i.ytimg.com/vi/pL9hqlawyPk/maxresdefault.jpg "HTTP/1.1 200 OK"
