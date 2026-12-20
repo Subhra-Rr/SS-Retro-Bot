@@ -94,7 +94,7 @@ export default function Downloads() {
         </Link>
       </div>
 
-      <div style={{ display: "grid", gap: "24px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "24px" }}>
         <div className="panel">
           <h2 style={{ fontSize: "24px", marginBottom: "10px" }}>
             1. Copy &amp; Paste into {activePlatform.toUpperCase()}

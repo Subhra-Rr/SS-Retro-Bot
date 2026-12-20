@@ -128,9 +128,9 @@ export default function Docs() {
             {activeGuide.summary}
           </p>
 
-          <div style={{ display: "grid", gap: "28px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "28px" }}>
             {activeGuide.sections.map((sec) => (
-              <section key={sec.id} id={sec.id}>
+              <section key={sec.id} id={sec.id} style={{ minWidth: 0 }}>
                 <h2 style={{ fontSize: "22px", marginBottom: "10px" }}>
                   {sec.heading}
                 </h2>

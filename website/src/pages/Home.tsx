@@ -188,7 +188,7 @@ export default function Home() {
               <ArrowRight size={14} />
             </Link>
           </div>
-          <div style={{ display: "grid", gap: "12px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "12px" }}>
             <Command label="Windows (Command Prompt / PowerShell)" code={installWindows} />
             <Command label="Linux (Terminal)" code={installLinux} />
             <Command label="macOS (Terminal)" code={installMacos} />
